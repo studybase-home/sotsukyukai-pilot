@@ -46,11 +46,11 @@
   .error { color: var(--red-dark); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
   .ok { color: var(--red); font-size: 14px; font-weight: 700; margin-top: 10px; }
   #selChild, #selJoin, #selBest { color: var(--red); font-weight: 700; }
-  .tabs { position: relative; z-index: 2; display: flex; gap: 4px; padding: 0 12px; margin-bottom: 0; }
+  .tabs { position: relative; z-index: 2; display: flex; gap: 4px; padding: 0; margin-bottom: 0; }
   .panelBox { background: #fff; border: 2px solid var(--navy); border-radius: 6px 6px 18px 18px; padding: 14px 12px 2px; margin-bottom: 16px; position: relative; z-index: 1; }
   .panelBox .card { background: var(--paper); box-shadow: none; }
-  .tabs button { flex: 1; border: 2px solid var(--navy); border-bottom: none; background: #ddd5bf; color: var(--navy); border-radius: 14px 14px 0 0; padding: 9px 1px 12px; margin-top: 8px; margin-bottom: -2px; font-size: 13px; font-weight: 800; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; line-height: 1.25; cursor: pointer; }
-  .tabs button.active { background: #fff; margin-top: 0; padding-top: 12px; box-shadow: inset 0 4px 0 var(--red); }
+  .tabs button { flex: 1; border: 2px solid var(--navy); background: #ddd5bf; color: var(--navy); border-radius: 14px 14px 0 0; padding: 9px 1px 10px; margin-top: 8px; margin-bottom: -2px; font-size: 13px; font-weight: 800; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; line-height: 1.25; cursor: pointer; }
+  .tabs button.active { background: #fff; margin-top: 0; padding-top: 12px; padding-bottom: 12px; border-bottom: none; box-shadow: inset 0 4px 0 var(--red); }
   .bar { height: 14px; background: #e9e2cf; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
   .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; transition: width .4s; }
   .mini { height: 6px; background: #eee3c8; border-radius: 999px; overflow: hidden; margin-top: 8px; }

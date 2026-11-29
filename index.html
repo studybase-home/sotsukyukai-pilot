@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>卒球会ムービー素材アップロード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
 <style>
@@ -19,40 +22,52 @@
     --muted: #62676f;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: var(--paper); color: var(--ink); }
+  body { margin: 0; font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: var(--paper); color: var(--ink); }
   header { background: var(--navy); border-bottom: 4px solid var(--gold); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(16,27,54,.18); }
-  header .title { font-size: 17px; font-weight: 700; }
-  header button { background: rgba(255,255,255,.06); border: 1px solid var(--gold); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
-  header select { border: 1px solid var(--gold); color: var(--navy); background: #fff; }
+  header .title { font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; font-size: 19px; font-weight: 900; letter-spacing: .06em; }
+  header button { background: rgba(255,255,255,.06); border: 1px solid var(--gold); color: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-family: inherit; }
+  header select { border: 1px solid var(--gold); color: var(--navy); background: #fff; font-family: inherit; }
   main { padding: 14px; max-width: 720px; margin: 0 auto; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(23,38,74,.08); }
-  .card h2 { font-size: 16px; margin: 0 0 10px; color: var(--navy); border-left: 5px solid var(--red); padding-left: 10px; line-height: 1.35; }
-  .card p.note { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 6px 0; }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #2c3852; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(23,38,74,.08); }
+  .card h2 { font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; font-size: 17px; font-weight: 900; margin: 0 0 10px; color: var(--navy); border-left: 5px solid var(--red); padding-left: 10px; line-height: 1.35; }
+  .card p.note { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 6px 0; }
+  .card ul.goals { font-size: 14px; line-height: 1.9; margin: 8px 0 4px; padding-left: 20px; }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; color: #2c3852; }
   input[type=text], input[type=password], input[type=date], select, textarea {
-    width: 100%; font-size: 16px; padding: 11px; border: 1px solid #c8ccd2; border-radius: 10px; background: #fff; color: var(--ink);
+    width: 100%; font-size: 16px; padding: 11px; border: 1px solid #c8ccd2; border-radius: 12px; background: #fff; color: var(--ink); font-family: inherit;
   }
   input[type=text]:focus, input[type=password]:focus, input[type=date]:focus, select:focus, textarea:focus {
     outline: 3px solid rgba(240,173,26,.35); border-color: var(--navy);
   }
   textarea { min-height: 84px; line-height: 1.6; }
-  button.primary { width: 100%; background: var(--navy); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; margin-top: 14px; box-shadow: inset 0 -4px 0 var(--red); }
+  button.primary { width: 100%; background: var(--navy); color: #fff; border: none; border-radius: 999px; padding: 14px; font-size: 16px; font-weight: 800; margin-top: 14px; box-shadow: inset 0 -4px 0 var(--red); font-family: inherit; }
   button.primary:disabled { background: #98a5b8; box-shadow: none; }
   .error { color: var(--red-dark); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
   .ok { color: var(--navy); font-size: 14px; font-weight: 700; margin-top: 10px; }
+  .tabs { position: sticky; top: 8px; z-index: 5; display: flex; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(23,38,74,.10); }
+  .tabs button { flex: 1; border: none; background: transparent; color: var(--navy); border-radius: 999px; padding: 11px 2px; font-size: 14px; font-weight: 800; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; line-height: 1.25; }
+  .tabs button.active { background: var(--navy); color: #fff; box-shadow: inset 0 -3px 0 var(--red); }
+  .bar { height: 14px; background: #e9e2cf; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+  .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; transition: width .4s; }
+  .prow { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #eee3c8; font-size: 14px; }
+  .prow:last-child { border-bottom: none; }
+  .prow .mark { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #e9e2cf; color: #fff; text-align: center; line-height: 22px; font-size: 13px; font-weight: 800; }
+  .prow .mark.done { background: var(--gold); color: var(--navy); }
+  .prow .plabel { flex: 1; }
+  .prow .pcount { color: var(--muted); font-size: 13px; white-space: nowrap; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .grid .cell { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #dde1e8; }
+  .grid .cell { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #dde1e8; }
   .grid .cell img, .grid .cell video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .grid .cell .badge { position: absolute; left: 4px; top: 4px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(16,27,54,.25); }
   .grid .cell .cmt { position: absolute; right: 4px; bottom: 4px; background: rgba(23,38,74,.84); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
   .grid .cell .vmark { position: absolute; left: 4px; bottom: 4px; background: rgba(165,13,38,.9); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
   #detail { position: fixed; inset: 0; background: rgba(16,27,54,.62); display: none; z-index: 10; overflow-y: auto; }
-  #detail .sheet { background: #fff; border-top: 6px solid var(--gold); margin: 24px 12px; border-radius: 14px; padding: 16px; max-width: 680px; margin-left: auto; margin-right: auto; }
-  #detail img, #detail video { width: 100%; border-radius: 10px; }
+  #detail .sheet { background: #fff; border-top: 6px solid var(--gold); margin: 24px 12px; border-radius: 18px; padding: 16px; max-width: 680px; margin-left: auto; margin-right: auto; }
+  #detail img, #detail video { width: 100%; border-radius: 12px; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
-  button.sub { width: 100%; background: #edf0f4; color: var(--navy); border: 1px solid #d5dae2; border-radius: 10px; padding: 12px; font-size: 15px; margin-top: 10px; }
-  button.danger { width: 100%; background: #fff7f7; color: var(--red-dark); border: 1px solid var(--red-dark); border-radius: 10px; padding: 12px; font-size: 15px; margin-top: 10px; }
+  button.sub { width: 100%; background: #edf0f4; color: var(--navy); border: 1px solid #d5dae2; border-radius: 999px; padding: 12px; font-size: 15px; margin-top: 10px; font-family: inherit; }
+  button.danger { width: 100%; background: #fff7f7; color: var(--red-dark); border: 1px solid var(--red-dark); border-radius: 999px; padding: 12px; font-size: 15px; margin-top: 10px; font-family: inherit; }
   .checkline { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 15px; }
   .checkline input { width: 22px; height: 22px; accent-color: var(--red); }
   #loginView { max-width: 420px; margin: 40px auto; padding: 0 14px; }
@@ -82,53 +97,93 @@
   </header>
   <main>
     <div class="card">
-      <h2>写真・動画をアップする</h2>
-      <p class="note">できるだけ横向きで、元の画質のままアップしてください。何回かに分けても大丈夫です。</p>
-      <label for="category">種類</label>
-      <select id="category">
-        <option value="幼い頃">幼い頃</option>
-        <option value="入部してから">入部してから</option>
-        <option value="ベストメモリーの試合">ベストメモリーの試合</option>
-        <option value="監督・コーチとの写真">監督・コーチとの写真</option>
-        <option value="代表写真">代表写真（ユニフォーム姿）</option>
-      </select>
-      <label for="fileInput">写真・動画を選ぶ</label>
-      <input type="file" id="fileInput" accept="image/*,video/*" multiple>
-      <button class="primary" id="uploadBtn">アップロード</button>
-      <div class="ok" id="uploadOk"></div>
-      <div class="error" id="uploadError"></div>
+      <h2>ここでやること</h2>
+      <p class="note">卒球会ムービーを作るための素材集めのページです。下の3つのタブから、次のことをお願いします。</p>
+      <ul class="goals">
+        <li>代表写真（ユニフォーム姿のかっこいい写真）…1枚</li>
+        <li>幼い頃の写真…5〜10枚</li>
+        <li>入部してからの写真…5〜10枚</li>
+        <li>ベストメモリーの試合…動画1本と写真3〜5枚</li>
+        <li>監督・コーチとの写真…3〜5枚</li>
+      </ul>
+      <p class="note">できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。アップした写真・動画には、「説明を書く」タブから思い出を書いてください。</p>
     </div>
 
     <div class="card">
-      <h2>アップした写真・動画</h2>
-      <p class="note">タップすると大きく表示され、その写真へのコメントを書けます。</p>
-      <div class="grid" id="grid"></div>
-      <div class="error" id="gridError"></div>
+      <h2>全体の進捗</h2>
+      <div class="bar"><div id="progressFill"></div></div>
+      <p class="note" id="progressPct">読み込み中…</p>
+      <div id="progressRows"></div>
     </div>
 
-    <div class="card">
-      <h2>基本情報</h2>
-      <label for="f_name_origin">名前の由来</label>
-      <textarea id="f_name_origin" placeholder="例：○○という意味を込めて／家族の名前から など"></textarea>
-      <label for="f_join_episode">野球を始めたきっかけ・入部したときのエピソード</label>
-      <textarea id="f_join_episode" placeholder="例：体験会で○○だったので、その場で入部を決めた など"></textarea>
-      <label for="f_song1_title">希望曲の曲名</label>
-      <input type="text" id="f_song1_title">
-      <label for="f_song1_artist">アーティスト名</label>
-      <input type="text" id="f_song1_artist">
-      <label for="f_song2">第2希望（曲名とアーティスト）</label>
-      <input type="text" id="f_song2">
-      <label for="f_best_date">ベストメモリーの日付</label>
-      <input type="text" id="f_best_date" placeholder="例：2026年9月20日">
-      <label for="f_best_match">大会名・試合</label>
-      <input type="text" id="f_best_match" placeholder="例：ジャビットカップ決勝">
-      <label for="f_best_scene">どんな場面でしたか</label>
-      <textarea id="f_best_scene"></textarea>
-      <label for="f_best_reason">それがベストメモリーの理由</label>
-      <textarea id="f_best_reason"></textarea>
-      <button class="primary" id="infoSaveBtn">基本情報を保存</button>
-      <div class="ok" id="infoOk"></div>
-      <div class="error" id="infoError"></div>
+    <div class="tabs">
+      <button type="button" data-tab="info" class="active">基本情報</button>
+      <button type="button" data-tab="upload">アップする</button>
+      <button type="button" data-tab="comments">説明を書く</button>
+    </div>
+
+    <div id="panel-info">
+      <div class="card">
+        <h2>基本情報を入力する</h2>
+        <label for="f_name_origin">名前の由来</label>
+        <textarea id="f_name_origin" placeholder="例：○○という意味を込めて／家族の名前から など"></textarea>
+        <label for="f_join_episode">野球を始めたきっかけ・入部したときのエピソード</label>
+        <textarea id="f_join_episode" placeholder="例：体験会で○○だったので、その場で入部を決めた など"></textarea>
+        <label for="f_song1_title">希望曲の曲名</label>
+        <input type="text" id="f_song1_title">
+        <label for="f_song1_artist">アーティスト名</label>
+        <input type="text" id="f_song1_artist">
+        <label for="f_song2">第2希望（曲名とアーティスト）</label>
+        <input type="text" id="f_song2">
+        <button class="primary" id="infoSaveBtn">基本情報を保存</button>
+        <div class="ok" id="infoOk"></div>
+        <div class="error" id="infoError"></div>
+      </div>
+    </div>
+
+    <div id="panel-upload" class="hidden">
+      <div class="card">
+        <h2>写真・動画をアップする</h2>
+        <p class="note">種類を選んでから、写真・動画を選んでください。</p>
+        <label for="category">種類</label>
+        <select id="category">
+          <option value="幼い頃">幼い頃</option>
+          <option value="入部してから">入部してから</option>
+          <option value="ベストメモリーの試合">ベストメモリーの試合</option>
+          <option value="監督・コーチとの写真">監督・コーチとの写真</option>
+          <option value="代表写真">代表写真（ユニフォーム姿）</option>
+        </select>
+        <label for="fileInput">写真・動画を選ぶ</label>
+        <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+        <button class="primary" id="uploadBtn">アップロード</button>
+        <div class="ok" id="uploadOk"></div>
+        <div class="error" id="uploadError"></div>
+      </div>
+
+      <div class="card">
+        <h2>ベストメモリーについて</h2>
+        <p class="note">ベストメモリーの試合の動画・写真をアップしたら、その試合についても教えてください。</p>
+        <label for="b_best_date">ベストメモリーの日付</label>
+        <input type="text" id="b_best_date" placeholder="例：2026年9月20日">
+        <label for="b_best_match">大会名・試合</label>
+        <input type="text" id="b_best_match" placeholder="例：ジャビットカップ決勝">
+        <label for="b_best_scene">どんな場面でしたか</label>
+        <textarea id="b_best_scene"></textarea>
+        <label for="b_best_reason">それがベストメモリーの理由</label>
+        <textarea id="b_best_reason"></textarea>
+        <button class="primary" id="bestSaveBtn">ベストメモリーを保存</button>
+        <div class="ok" id="bestOk"></div>
+        <div class="error" id="bestError"></div>
+      </div>
+    </div>
+
+    <div id="panel-comments" class="hidden">
+      <div class="card">
+        <h2>アップ済みの写真・動画の説明を書く</h2>
+        <p class="note">タップすると大きく表示され、その写真・動画への説明（思い出）を書けます。その頃の様子や、本人の人柄が伝わるエピソードもぜひ書いてください。</p>
+        <div class="grid" id="grid"></div>
+        <div class="error" id="gridError"></div>
+      </div>
     </div>
   </main>
 </div>
@@ -137,13 +192,13 @@
   <div class="sheet">
     <div id="detailMedia"></div>
     <p class="note" id="detailMeta"></p>
-    <label for="commentBody">この写真・動画へのコメント</label>
+    <label for="commentBody">この写真・動画への説明</label>
     <textarea id="commentBody" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
     <div class="checkline">
       <input type="checkbox" id="repCheck">
       <label for="repCheck" style="margin:0;font-weight:400;">代表写真にする（ユニフォーム姿の決め写真）</label>
     </div>
-    <button class="primary" id="commentSaveBtn">コメントを保存</button>
+    <button class="primary" id="commentSaveBtn">説明を保存</button>
     <div class="ok" id="commentOk"></div>
     <div class="error" id="commentError"></div>
     <button class="sub" id="detailCloseBtn">閉じる</button>
@@ -154,14 +209,26 @@
 <script>
 const SUPABASE_URL = "https://uvzqkujvaswmmyyxmgss.supabase.co";
 const SUPABASE_KEY = "sb_publishable_udW-NLRggUN6S0Ar5lTsUg_1CxHgeMD";
+const EMAIL_DOMAIN = "@sotsukyu.example.com";
+const PLAYER_LABELS = {
+  "11111111-1111-1111-1111-111111111111": "#9 KOTARO",
+  "22222222-2222-2222-2222-222222222201": "#1 HARUTO",
+  "22222222-2222-2222-2222-222222222202": "#2 SHUNGETSU",
+  "22222222-2222-2222-2222-222222222203": "#3 RIO",
+  "22222222-2222-2222-2222-222222222204": "#6 KYO",
+  "22222222-2222-2222-2222-222222222205": "#10 TETSUHIRO"
+};
+const TARGETS = { rep: 1, child: 5, join: 5, best: 4, coach: 3 };
 let currentPlayerId = null;
 let initDoneFor = null;
-const EMAIL_DOMAIN = "@sotsukyu.example.com";
+let playersCache = [];
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = (id) => document.getElementById(id);
 let currentItem = null;
 let currentCommentId = null;
+
+function labelOf(p) { return PLAYER_LABELS[p.id] || p.display_name; }
 
 async function refreshSession() {
   const { data } = await sb.auth.getSession();
@@ -175,6 +242,7 @@ async function refreshSession() {
   } else {
     initDoneFor = null;
     currentPlayerId = null;
+    playersCache = [];
     $("loginView").classList.remove("hidden");
     $("appView").classList.add("hidden");
   }
@@ -188,9 +256,10 @@ async function initApp() {
     $("playerTitle").textContent = "表示できるページがありません";
     return;
   }
+  playersCache = players;
   for (const p of players) {
     const opt = document.createElement("option");
-    opt.value = p.id; opt.textContent = p.display_name;
+    opt.value = p.id; opt.textContent = labelOf(p);
     sw.appendChild(opt);
   }
   if (players.length > 1) sw.classList.remove("hidden"); else sw.classList.add("hidden");
@@ -199,16 +268,17 @@ async function initApp() {
 
 function setCurrentPlayer(p) {
   currentPlayerId = p.id;
-  $("playerTitle").textContent = p.display_name + " さんのページ";
+  $("playerTitle").textContent = labelOf(p);
   $("playerSwitch").value = p.id;
   $("detail").style.display = "none";
-  loadGrid();
   loadInfo();
+  loadBestInfo();
+  loadGrid();
+  loadProgress();
 }
 
-$("playerSwitch").addEventListener("change", async () => {
-  const { data: players } = await sb.from("players").select("*").order("id", { ascending: true });
-  const p = (players || []).find(x => x.id === $("playerSwitch").value);
+$("playerSwitch").addEventListener("change", () => {
+  const p = playersCache.find(x => x.id === $("playerSwitch").value);
   if (p) setCurrentPlayer(p);
 });
 sb.auth.onAuthStateChange(() => refreshSession());
@@ -226,6 +296,19 @@ $("loginBtn").addEventListener("click", async () => {
 });
 
 $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); refreshSession(); });
+
+function showTab(name) {
+  for (const btn of document.querySelectorAll(".tabs button")) {
+    btn.classList.toggle("active", btn.dataset.tab === name);
+  }
+  $("panel-info").classList.toggle("hidden", name !== "info");
+  $("panel-upload").classList.toggle("hidden", name !== "upload");
+  $("panel-comments").classList.toggle("hidden", name !== "comments");
+  if (name === "comments") loadGrid();
+}
+for (const btn of document.querySelectorAll(".tabs button")) {
+  btn.addEventListener("click", () => showTab(btn.dataset.tab));
+}
 
 async function takenAtOf(file) {
   if (file.type.startsWith("image/") && window.exifr) {
@@ -268,12 +351,18 @@ $("uploadBtn").addEventListener("click", async () => {
   }
   $("uploadBtn").disabled = false;
   $("fileInput").value = "";
-  if (done) $("uploadOk").textContent = done + "件アップしました。下の一覧からタップして、コメントを書いてください。";
+  if (done) {
+    $("uploadOk").textContent = category === "ベストメモリーの試合"
+      ? done + "件アップしました。下の「ベストメモリーについて」も入力してください。"
+      : done + "件アップしました。「説明を書く」タブから、それぞれの思い出を書いてください。";
+  }
   if (failed.length) $("uploadError").textContent = "アップできなかったものがあります：\n" + failed.join("\n");
+  loadProgress();
   loadGrid();
 });
 
 async function loadGrid() {
+  if (!currentPlayerId) return;
   const grid = $("grid");
   grid.innerHTML = ""; $("gridError").textContent = "";
   const { data: items, error } = await sb.from("media_items")
@@ -295,7 +384,7 @@ async function loadGrid() {
       inner = "<img src='" + (signed ? signed.signedUrl : "") + "' alt='' loading='lazy'>";
     }
     if (item.is_representative) inner += "<span class='badge'>代表写真</span>";
-    if (withComment.has(item.id)) inner += "<span class='cmt'>コメント済</span>";
+    if (withComment.has(item.id)) inner += "<span class='cmt'>説明済み</span>";
     cell.innerHTML = inner;
     cell.addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
     grid.appendChild(cell);
@@ -339,6 +428,7 @@ $("commentSaveBtn").addEventListener("click", async () => {
   if (err) { $("commentError").textContent = "保存に失敗しました：" + err.message; return; }
   $("commentOk").textContent = "保存しました。";
   loadGrid();
+  loadProgress();
 });
 
 $("deleteBtn").addEventListener("click", async () => {
@@ -349,9 +439,11 @@ $("deleteBtn").addEventListener("click", async () => {
   if (error) { $("commentError").textContent = "削除に失敗しました：" + error.message; return; }
   $("detail").style.display = "none";
   loadGrid();
+  loadProgress();
 });
 
 async function loadInfo() {
+  if (!currentPlayerId) return;
   const { data } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
   if (!data) return;
   $("f_name_origin").value = data.name_origin || "";
@@ -359,10 +451,6 @@ async function loadInfo() {
   $("f_song1_title").value = data.song1_title || "";
   $("f_song1_artist").value = data.song1_artist || "";
   $("f_song2").value = data.song2 || "";
-  $("f_best_date").value = data.best_date || "";
-  $("f_best_match").value = data.best_match || "";
-  $("f_best_scene").value = data.best_scene || "";
-  $("f_best_reason").value = data.best_reason || "";
 }
 
 $("infoSaveBtn").addEventListener("click", async () => {
@@ -371,14 +459,85 @@ $("infoSaveBtn").addEventListener("click", async () => {
     player_id: currentPlayerId,
     name_origin: $("f_name_origin").value, join_episode: $("f_join_episode").value,
     song1_title: $("f_song1_title").value, song1_artist: $("f_song1_artist").value,
-    song2: $("f_song2").value, best_date: $("f_best_date").value,
-    best_match: $("f_best_match").value, best_scene: $("f_best_scene").value,
-    best_reason: $("f_best_reason").value, updated_at: new Date().toISOString()
+    song2: $("f_song2").value, updated_at: new Date().toISOString()
   };
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("infoError").textContent = "保存に失敗しました：" + error.message; return; }
   $("infoOk").textContent = "保存しました。";
+  loadProgress();
 });
+
+async function loadBestInfo() {
+  if (!currentPlayerId) return;
+  const { data } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
+  if (!data) return;
+  $("b_best_date").value = data.best_date || "";
+  $("b_best_match").value = data.best_match || "";
+  $("b_best_scene").value = data.best_scene || "";
+  $("b_best_reason").value = data.best_reason || "";
+}
+
+$("bestSaveBtn").addEventListener("click", async () => {
+  $("bestOk").textContent = ""; $("bestError").textContent = "";
+  const row = {
+    player_id: currentPlayerId,
+    best_date: $("b_best_date").value, best_match: $("b_best_match").value,
+    best_scene: $("b_best_scene").value, best_reason: $("b_best_reason").value,
+    updated_at: new Date().toISOString()
+  };
+  const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
+  if (error) { $("bestError").textContent = "保存に失敗しました：" + error.message; return; }
+  $("bestOk").textContent = "保存しました。";
+  loadProgress();
+});
+
+async function loadProgress() {
+  if (!currentPlayerId) return;
+  const wrap = $("progressRows");
+  const { data: items } = await sb.from("media_items").select("id, category, kind, is_representative").eq("player_id", currentPlayerId);
+  const list = items || [];
+  const ids = list.map(i => i.id);
+  let commented = new Set();
+  if (ids.length) {
+    const { data: cmts } = await sb.from("comments").select("media_id").in("media_id", ids);
+    commented = new Set((cmts || []).map(c => c.media_id));
+  }
+  const { data: info } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
+  const filled = (v) => !!(v && String(v).trim());
+  const count = (cat) => list.filter(i => i.category === cat).length;
+  const rep = list.filter(i => i.is_representative || i.category === "代表写真").length;
+  const child = count("幼い頃");
+  const join = count("入部してから");
+  const bestItems = list.filter(i => i.category === "ベストメモリーの試合");
+  const bestVideos = bestItems.filter(i => i.kind === "video").length;
+  const coach = count("監督・コーチとの写真");
+  const infoDone = !!(info && filled(info.name_origin) && filled(info.join_episode) && filled(info.song1_title));
+  const bestInfoDone = !!(info && filled(info.best_match) && filled(info.best_scene));
+  const cmtDone = list.length > 0 && commented.size >= list.length;
+  const rows = [
+    { label: "基本情報", done: infoDone, count: infoDone ? "入力済み" : "まだです" },
+    { label: "代表写真", done: rep >= TARGETS.rep, count: rep + " / " + TARGETS.rep + "枚" },
+    { label: "幼い頃の写真", done: child >= TARGETS.child, count: child + " / " + TARGETS.child + "枚" },
+    { label: "入部してからの写真", done: join >= TARGETS.join, count: join + " / " + TARGETS.join + "枚" },
+    { label: "ベストメモリーの素材", done: bestItems.length >= TARGETS.best, count: "動画" + bestVideos + "本・写真" + (bestItems.length - bestVideos) + "枚" },
+    { label: "ベストメモリーの入力", done: bestInfoDone, count: bestInfoDone ? "入力済み" : "まだです" },
+    { label: "監督・コーチとの写真", done: coach >= TARGETS.coach, count: coach + " / " + TARGETS.coach + "枚" },
+    { label: "写真・動画の説明", done: cmtDone, count: commented.size + " / " + list.length + "件" }
+  ];
+  const doneCount = rows.filter(r => r.done).length;
+  const pct = Math.round(doneCount / rows.length * 100);
+  $("progressFill").style.width = pct + "%";
+  $("progressPct").textContent = "全体の進捗 " + pct + "%（" + doneCount + " / " + rows.length + " 項目）";
+  wrap.innerHTML = "";
+  for (const r of rows) {
+    const div = document.createElement("div");
+    div.className = "prow";
+    div.innerHTML = "<span class='mark" + (r.done ? " done" : "") + "'>" + (r.done ? "✓" : "") + "</span><span class='plabel'></span><span class='pcount'></span>";
+    div.querySelector(".plabel").textContent = r.label;
+    div.querySelector(".pcount").textContent = r.count;
+    wrap.appendChild(div);
+  }
+}
 
 refreshSession();
 </script>

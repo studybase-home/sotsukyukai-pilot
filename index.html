@@ -56,6 +56,7 @@
   .frame { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: #fffdf6; margin-top: 10px; }
   .frame .ftitle { display: flex; align-items: center; gap: 8px; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; font-weight: 900; color: var(--navy); font-size: 15px; }
   .frame .ftitle .fname { flex: 1; }
+  .frame .ftitle .fnote { font-size: 12px; color: var(--muted); font-weight: 700; }
   .frame .fsteps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .fstep { position: relative; overflow: hidden; flex: 1 1 auto; border: 2px solid var(--navy); background: #fff; border-radius: 10px; padding: 12px 10px; font-size: 14px; font-weight: 800; color: var(--navy); cursor: pointer; text-align: center; white-space: nowrap; font-family: inherit; box-shadow: 0 2px 0 rgba(23,38,74,.35); }
   .fstep:active { transform: translateY(2px); box-shadow: none; }
@@ -113,7 +114,7 @@
       <div class="bar"><div id="frameFill"></div></div>
       <p class="note" id="framePct">全体の進捗 読み込み中…</p>
       <div id="frames"></div>
-      <p class="note">※ 数字は目安です。目安より多くアップしても大丈夫です。</p>
+      <p class="note">※ 数字は目安です。目安より多くアップしても大丈夫です。ただし、ムービーの長さの都合で、アップしていただいた素材を全ては使えないことがあります。</p>
     </div>
 
     <div class="tabs">
@@ -636,7 +637,7 @@ async function loadFrames() {
   f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : (infoCount > 0 ? "入力途中" : "まだです"), infoDone, infoRatio, () => gotoTab("info")));
   wrap.appendChild(f1.frame);
 
-  const f2 = makeFrame("入部までの写真", framesData[1].ratio >= 1);
+  const f2 = makeFrame("入部までの写真 <span class='fnote'>10枚以上</span>", framesData[1].ratio >= 1);
   f2.steps.appendChild(makeStep("素材アップ", childItems.length + "/" + TARGETS.child, childUp >= 1, childUp, () => gotoTab("child", "uploadCardChild")));
   const ch2 = document.createElement("span"); ch2.className = "fchev"; ch2.textContent = "＞";
   f2.steps.appendChild(ch2);
@@ -646,7 +647,7 @@ async function loadFrames() {
   const chip = document.createElement("span");
   chip.className = "repchip" + (rep >= TARGETS.rep ? " done" : "");
   chip.textContent = rep >= TARGETS.rep ? "代表写真 済" : "代表写真 まだです";
-  const f3 = makeFrame("野球部での写真", framesData[2].ratio >= 1, chip);
+  const f3 = makeFrame("野球部での写真 <span class='fnote'>5枚以上</span>", framesData[2].ratio >= 1, chip);
   f3.steps.appendChild(makeStep("素材アップ", joinItems.length + "/" + TARGETS.join, joinUp >= 1, joinUp, () => gotoTab("join", "uploadCardJoin")));
   const ch3 = document.createElement("span"); ch3.className = "fchev"; ch3.textContent = "＞";
   f3.steps.appendChild(ch3);

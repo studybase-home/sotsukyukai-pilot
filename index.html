@@ -265,6 +265,7 @@
     <p class="note" id="detailMeta"></p>
     <label for="dTaken">撮影した頃（だいたいで大丈夫です）</label>
     <input type="text" id="dTaken" placeholder="例：2026年7月／3さいごろ／2020年4月21日">
+    <p class="note" id="dTakenEx"></p>
     <p class="note">撮影した頃を直したら、下の「保存する」を押してください。</p>
     <label for="commentBody" id="commentLabel">この写真・動画への説明</label>
     <textarea id="commentBody" maxlength="60" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
@@ -675,6 +676,13 @@ async function openDetail(item, url) {
   if (item.taken_label) { $("dTaken").value = item.taken_label; }
   else if (item.taken_at) { $("dTaken").value = new Date(item.taken_at).toLocaleDateString("ja-JP"); }
   else { $("dTaken").value = ""; }
+  if (item.category === "幼い頃") {
+    $("dTaken").placeholder = "例：2020年4月21日／3さいごろ／幼稚園の頃";
+    $("dTakenEx").textContent = "日付でも、何歳ごろでも、「幼稚園の頃」のような書き方でも大丈夫です。";
+  } else {
+    $("dTaken").placeholder = "例：2026年7月5日／6年生の7月";
+    $("dTakenEx").textContent = "具体的な日付か、「6年生の7月」のような書き方でお願いします。";
+  }
   $("repCheck").checked = !!item.is_representative;
   $("repLine").style.display = item.category === "幼い頃" ? "none" : "";
   const isBest = item.category === "ベストメモリーの試合";

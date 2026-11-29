@@ -45,7 +45,7 @@
   .error { color: var(--red-dark); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
   .ok { color: var(--navy); font-size: 14px; font-weight: 700; margin-top: 10px; }
   .tabs { position: sticky; top: 8px; z-index: 5; display: flex; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(23,38,74,.10); }
-  .tabs button { flex: 1; border: none; background: transparent; color: var(--navy); border-radius: 999px; padding: 11px 2px; font-size: 14px; font-weight: 800; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; line-height: 1.25; }
+  .tabs button { flex: 1; border: none; background: transparent; color: var(--navy); border-radius: 999px; padding: 11px 1px; font-size: 13px; font-weight: 800; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; line-height: 1.25; }
   .tabs button.active { background: var(--navy); color: #fff; box-shadow: inset 0 -3px 0 var(--red); }
   .bar { height: 14px; background: #e9e2cf; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
   .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; transition: width .4s; }
@@ -119,6 +119,7 @@
     <div class="tabs">
       <button type="button" data-tab="info" class="active">基本情報</button>
       <button type="button" data-tab="upload">アップする</button>
+      <button type="button" data-tab="best">ベストメモリー</button>
       <button type="button" data-tab="comments">説明を書く</button>
     </div>
 
@@ -160,9 +161,14 @@
         <div class="error" id="uploadError"></div>
       </div>
 
+    </div>
+
+    <div id="panel-best" class="hidden">
       <div class="card">
         <h2>ベストメモリーについて</h2>
-        <p class="note">ベストメモリーの試合の動画・写真をアップしたら、その試合についても教えてください。</p>
+        <p class="note">一番の思い出の試合について教えてください。その試合の動画・写真は「アップする」タブで、種類を「ベストメモリーの試合」にしてアップしてください。</p>
+        <div class="grid" id="bestGrid"></div>
+        <button class="sub" id="bestUploadJump" type="button">ベストメモリーの動画・写真をアップする</button>
         <label for="b_best_date">ベストメモリーの日付</label>
         <input type="text" id="b_best_date" placeholder="例：2026年9月20日">
         <label for="b_best_match">大会名・試合</label>
@@ -215,7 +221,7 @@ const PLAYER_LABELS = {
   "22222222-2222-2222-2222-222222222201": "#1 HARUTO",
   "22222222-2222-2222-2222-222222222202": "#2 SHUNGETSU",
   "22222222-2222-2222-2222-222222222203": "#3 RIO",
-  "22222222-2222-2222-2222-222222222204": "#6 KYO",
+  "22222222-2222-2222-2222-222222222204": "#6 KEI",
   "22222222-2222-2222-2222-222222222205": "#10 TETSUHIRO"
 };
 const TARGETS = { rep: 1, child: 5, join: 5, best: 4, coach: 3 };
@@ -303,8 +309,10 @@ function showTab(name) {
   }
   $("panel-info").classList.toggle("hidden", name !== "info");
   $("panel-upload").classList.toggle("hidden", name !== "upload");
+  $("panel-best").classList.toggle("hidden", name !== "best");
   $("panel-comments").classList.toggle("hidden", name !== "comments");
   if (name === "comments") loadGrid();
+  if (name === "best") { loadBestInfo(); loadBestGrid(); }
 }
 for (const btn of document.querySelectorAll(".tabs button")) {
   btn.addEventListener("click", () => showTab(btn.dataset.tab));
@@ -353,12 +361,13 @@ $("uploadBtn").addEventListener("click", async () => {
   $("fileInput").value = "";
   if (done) {
     $("uploadOk").textContent = category === "ベストメモリーの試合"
-      ? done + "件アップしました。下の「ベストメモリーについて」も入力してください。"
+      ? done + "件アップしました。「ベストメモリー」タブで、その試合についても入力してください。"
       : done + "件アップしました。「説明を書く」タブから、それぞれの思い出を書いてください。";
   }
   if (failed.length) $("uploadError").textContent = "アップできなかったものがあります：\n" + failed.join("\n");
   loadProgress();
   loadGrid();
+  loadBestGrid();
 });
 
 async function loadGrid() {
@@ -466,6 +475,38 @@ $("infoSaveBtn").addEventListener("click", async () => {
   $("infoOk").textContent = "保存しました。";
   loadProgress();
 });
+
+$("bestUploadJump").addEventListener("click", () => {
+  $("category").value = "ベストメモリーの試合";
+  showTab("upload");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+async function loadBestGrid() {
+  if (!currentPlayerId) return;
+  const grid = $("bestGrid");
+  grid.innerHTML = "";
+  const { data: items } = await sb.from("media_items")
+    .select("*").eq("player_id", currentPlayerId).eq("category", "ベストメモリーの試合")
+    .order("taken_at", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: true });
+  if (!items || !items.length) {
+    grid.innerHTML = "<p class='note'>まだベストメモリーの動画・写真はアップされていません。</p>";
+    return;
+  }
+  for (const item of items) {
+    const { data: signed } = await sb.storage.from("media").createSignedUrl(item.storage_path, 3600);
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    if (item.kind === "video") {
+      cell.innerHTML = "<video src='" + (signed ? signed.signedUrl : "") + "' preload='metadata' muted playsinline></video><span class='vmark'>動画</span>";
+    } else {
+      cell.innerHTML = "<img src='" + (signed ? signed.signedUrl : "") + "' alt='' loading='lazy'>";
+    }
+    cell.addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
+    grid.appendChild(cell);
+  }
+}
 
 async function loadBestInfo() {
   if (!currentPlayerId) return;

@@ -67,11 +67,15 @@
   .fchev { color: var(--gold); font-weight: 900; font-size: 14px; }
   .repchip { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #e9e2cf; color: var(--muted); white-space: nowrap; }
   .repchip.done { background: var(--gold); color: var(--navy); }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .grid .cell { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #dde1e8; }
-  .grid .cell img, .grid .cell video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .grid { display: flex; flex-direction: column; gap: 8px; }
+  .grid .cell { display: flex; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; align-items: flex-start; cursor: pointer; }
+  .grid .cell .thumb { position: relative; width: 92px; height: 92px; flex: none; border-radius: 10px; overflow: hidden; background: #dde1e8; }
+  .grid .cell .thumb img, .grid .cell .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .grid .cell .side { flex: 1; min-width: 0; }
+  .grid .cell .gdate { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .grid .cell .gtext { font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .grid .cell .gtext.none { color: var(--muted); }
   .grid .cell .badge { position: absolute; left: 4px; top: 4px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(16,27,54,.25); }
-  .grid .cell .cmt { position: absolute; right: 4px; bottom: 4px; background: rgba(23,38,74,.84); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
   .grid .cell .vmark { position: absolute; left: 4px; bottom: 4px; background: rgba(165,13,38,.9); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
   #detail { position: fixed; inset: 0; background: rgba(16,27,54,.62); display: none; z-index: 10; overflow-y: auto; }
   #detail .sheet { background: #fff; border-top: 6px solid var(--gold); margin: 24px 12px; border-radius: 18px; padding: 16px; max-width: 680px; margin-left: auto; margin-right: auto; }
@@ -221,6 +225,8 @@
   <div class="sheet">
     <div id="detailMedia"></div>
     <p class="note" id="detailMeta"></p>
+    <label for="dTaken">撮影した日（だいたいで大丈夫です）</label>
+    <input type="date" id="dTaken">
     <label for="commentBody">この写真・動画への説明</label>
     <textarea id="commentBody" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
     <div class="checkline">
@@ -442,21 +448,27 @@ async function loadGridInto(gridId, errId, cats) {
     .order("created_at", { ascending: true });
   if (error) { if (errId) $(errId).textContent = "一覧の読み込みに失敗しました：" + error.message; return; }
   if (!items.length) { grid.innerHTML = "<p class='note'>まだ何もアップされていません。</p>"; return; }
-  const { data: cmts } = await sb.from("comments").select("media_id").in("media_id", items.map(i => i.id));
-  const withComment = new Set((cmts || []).map(c => c.media_id));
+  const { data: cmts } = await sb.from("comments").select("media_id, body, updated_at").in("media_id", items.map(i => i.id)).order("updated_at", { ascending: false });
+  const cmtMap = {};
+  for (const c of (cmts || [])) { if (!(c.media_id in cmtMap)) cmtMap[c.media_id] = c.body || ""; }
   for (const item of items) {
     const { data: signed } = await sb.storage.from("media").createSignedUrl(item.storage_path, 3600);
     const cell = document.createElement("div");
     cell.className = "cell";
-    let inner = "";
+    let thumb = "";
     if (item.kind === "video") {
-      inner = "<video src='" + (signed ? signed.signedUrl : "") + "' preload='metadata' muted playsinline></video><span class='vmark'>動画</span>";
+      thumb = "<video src='" + (signed ? signed.signedUrl : "") + "' preload='metadata' muted playsinline></video><span class='vmark'>動画</span>";
     } else {
-      inner = "<img src='" + (signed ? signed.signedUrl : "") + "' alt='' loading='lazy'>";
+      thumb = "<img src='" + (signed ? signed.signedUrl : "") + "' alt='' loading='lazy'>";
     }
-    if (item.is_representative) inner += "<span class='badge'>代表写真</span>";
-    if (withComment.has(item.id)) inner += "<span class='cmt'>説明済み</span>";
-    cell.innerHTML = inner;
+    if (item.is_representative) thumb += "<span class='badge'>代表写真</span>";
+    const whenG = item.taken_at ? new Date(item.taken_at).toLocaleDateString("ja-JP") : "日付不明";
+    const bodyG = cmtMap[item.id];
+    const sideHtml = "<div class='gdate'>撮影日：" + whenG + "</div>" + (bodyG
+      ? "<div class='gtext'></div>"
+      : "<div class='gtext none'>説明はまだ書かれていません</div>");
+    cell.innerHTML = "<div class='thumb'>" + thumb + "</div><div class='side'>" + sideHtml + "</div>";
+    if (bodyG) cell.querySelector(".gtext").textContent = bodyG;
     cell.addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
     grid.appendChild(cell);
   }
@@ -474,8 +486,11 @@ async function openDetail(item, url) {
   $("detailMedia").innerHTML = item.kind === "video"
     ? "<video src='" + url + "' controls playsinline></video>"
     : "<img src='" + url + "' alt=''>";
-  const when = item.taken_at ? new Date(item.taken_at).toLocaleDateString("ja-JP") : "日付不明";
-  $("detailMeta").textContent = "種類：" + (item.category || "未分類") + "／撮影日：" + when;
+  $("detailMeta").textContent = "種類：" + (item.category || "未分類");
+  if (item.taken_at) {
+    const dd = new Date(item.taken_at);
+    $("dTaken").value = dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0");
+  } else { $("dTaken").value = ""; }
   $("repCheck").checked = !!item.is_representative;
   const { data: cmts } = await sb.from("comments").select("*").eq("media_id", item.id)
     .order("updated_at", { ascending: false }).limit(1);
@@ -501,6 +516,17 @@ $("commentSaveBtn").addEventListener("click", async () => {
   if (rep !== !!currentItem.is_representative) {
     const r2 = await sb.from("media_items").update({ is_representative: rep }).eq("id", currentItem.id);
     if (r2.error) err = r2.error; else currentItem.is_representative = rep;
+  }
+  const dv = $("dTaken").value;
+  let curD = "";
+  if (currentItem.taken_at) {
+    const cd = new Date(currentItem.taken_at);
+    curD = cd.getFullYear() + "-" + String(cd.getMonth() + 1).padStart(2, "0") + "-" + String(cd.getDate()).padStart(2, "0");
+  }
+  if (dv !== curD) {
+    const newTaken = dv ? new Date(dv + "T12:00:00").toISOString() : null;
+    const r3 = await sb.from("media_items").update({ taken_at: newTaken }).eq("id", currentItem.id);
+    if (r3.error) err = r3.error; else currentItem.taken_at = newTaken;
   }
   if (err) { $("commentError").textContent = "保存に失敗しました：" + err.message; return; }
   $("commentOk").textContent = "保存しました。";

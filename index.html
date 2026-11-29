@@ -57,24 +57,28 @@
   .frame .ftitle { display: flex; align-items: center; gap: 8px; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; font-weight: 900; color: var(--navy); font-size: 15px; }
   .frame .ftitle .fname { flex: 1; }
   .frame .ftitle .fnote { font-size: 12px; color: var(--muted); font-weight: 700; }
-  .frame .fsteps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .fstep { position: relative; overflow: hidden; flex: 1 1 auto; border: 2px solid var(--navy); background: #fff; border-radius: 10px; padding: 12px 10px; font-size: 14px; font-weight: 800; color: var(--navy); cursor: pointer; text-align: center; white-space: nowrap; font-family: inherit; box-shadow: 0 2px 0 rgba(23,38,74,.35); }
+  .frame .fsteps { display: flex; align-items: stretch; gap: 6px; flex-wrap: nowrap; margin-top: 8px; }
+  .fstep { position: relative; overflow: hidden; flex: 1 1 0; min-width: 0; border: 2px solid var(--navy); background: #fff; border-radius: 10px; padding: 10px 6px; font-size: 14px; font-weight: 800; color: var(--navy); cursor: pointer; text-align: center; white-space: normal; line-height: 1.3; font-family: inherit; box-shadow: 0 2px 0 rgba(23,38,74,.35); }
   .fstep:active { transform: translateY(2px); box-shadow: none; }
   .fstep .fill { position: absolute; top: 0; left: 0; bottom: 0; background: linear-gradient(90deg, rgba(200,16,46,.22), rgba(240,173,26,.45)); }
   .fstep .flabel { position: relative; }
-  .fstep .cnt { color: var(--muted); font-weight: 700; }
+  .fstep .cnt { display: block; color: var(--muted); font-weight: 700; font-size: 12px; margin-top: 2px; }
   .fstep.done { border-color: var(--gold); }
   .fchev { color: var(--gold); font-weight: 900; font-size: 14px; }
   .repchip { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #e9e2cf; color: var(--muted); white-space: nowrap; }
   .repchip.done { background: var(--gold); color: var(--navy); }
   .grid { display: flex; flex-direction: column; gap: 8px; }
-  .grid .cell { display: flex; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; align-items: flex-start; cursor: pointer; }
-  .grid .cell .thumb { position: relative; width: 92px; height: 92px; flex: none; border-radius: 10px; overflow: hidden; background: #dde1e8; }
+  .grid .cell { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; }
+  .grid .cell .gdateTop { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .grid .cell .grow { display: flex; gap: 10px; align-items: flex-start; width: 100%; }
+  .grid .cell .thumb { position: relative; width: 64px; height: 64px; flex: none; border-radius: 10px; overflow: hidden; background: #dde1e8; }
   .grid .cell .thumb img, .grid .cell .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .grid .cell .side { flex: 1; min-width: 0; }
   .grid .cell .gdate { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .grid .cell .gtext { font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .grid .cell .gtext.none { color: var(--muted); }
+  .grid .cell .ginput { width: 100%; min-height: 54px; font-size: 13px; line-height: 1.5; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-family: inherit; box-sizing: border-box; }
+  .grid .cell .ginput[readonly] { background: #f4f1ea; color: #444; }
+  .grid .cell .miniBtn { margin-top: 6px; padding: 6px 16px; border-radius: 999px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .grid .cell .miniBtn.saving { background: var(--navy); color: #fff; }
   .grid .cell .badge { position: absolute; left: 4px; top: 4px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(16,27,54,.25); }
   .grid .cell .vmark { position: absolute; left: 4px; bottom: 4px; background: rgba(165,13,38,.9); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
   #detail { position: fixed; inset: 0; background: rgba(16,27,54,.62); display: none; z-index: 10; overflow-y: auto; }
@@ -448,9 +452,9 @@ async function loadGridInto(gridId, errId, cats) {
     .order("created_at", { ascending: true });
   if (error) { if (errId) $(errId).textContent = "一覧の読み込みに失敗しました：" + error.message; return; }
   if (!items.length) { grid.innerHTML = "<p class='note'>まだ何もアップされていません。</p>"; return; }
-  const { data: cmts } = await sb.from("comments").select("media_id, body, updated_at").in("media_id", items.map(i => i.id)).order("updated_at", { ascending: false });
+  const { data: cmts } = await sb.from("comments").select("id, media_id, body, updated_at").in("media_id", items.map(i => i.id)).order("updated_at", { ascending: false });
   const cmtMap = {};
-  for (const c of (cmts || [])) { if (!(c.media_id in cmtMap)) cmtMap[c.media_id] = c.body || ""; }
+  for (const c of (cmts || [])) { if (!(c.media_id in cmtMap)) cmtMap[c.media_id] = { id: c.id, body: c.body || "" }; }
   for (const item of items) {
     const { data: signed } = await sb.storage.from("media").createSignedUrl(item.storage_path, 3600);
     const cell = document.createElement("div");
@@ -463,13 +467,35 @@ async function loadGridInto(gridId, errId, cats) {
     }
     if (item.is_representative) thumb += "<span class='badge'>代表写真</span>";
     const whenG = item.taken_at ? new Date(item.taken_at).toLocaleDateString("ja-JP") : "日付不明";
-    const bodyG = cmtMap[item.id];
-    const sideHtml = "<div class='gdate'>撮影日：" + whenG + "</div>" + (bodyG
-      ? "<div class='gtext'></div>"
-      : "<div class='gtext none'>説明はまだ書かれていません</div>");
-    cell.innerHTML = "<div class='thumb'>" + thumb + "</div><div class='side'>" + sideHtml + "</div>";
-    if (bodyG) cell.querySelector(".gtext").textContent = bodyG;
-    cell.addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
+    let entry = cmtMap[item.id] || null;
+    cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集</button></div></div>";
+    const ta = cell.querySelector(".ginput");
+    ta.value = entry ? entry.body : "";
+    const editBtn = cell.querySelector(".miniBtn");
+    cell.querySelector(".thumb").addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
+    editBtn.addEventListener("click", async () => {
+      if (ta.readOnly) {
+        ta.readOnly = false; ta.focus(); editBtn.textContent = "保存する"; editBtn.classList.add("saving");
+        return;
+      }
+      editBtn.disabled = true;
+      const body = ta.value;
+      let err = null; let cid = entry ? entry.id : null;
+      if (cid) {
+        const r = await sb.from("comments").update({ body: body, updated_at: new Date().toISOString() }).eq("id", cid);
+        err = r.error;
+      } else {
+        const r = await sb.from("comments").insert({ media_id: item.id, body: body }).select("id");
+        err = r.error; if (!err && r.data && r.data[0]) cid = r.data[0].id;
+      }
+      editBtn.disabled = false;
+      if (err) { alert("保存に失敗しました：" + err.message); return; }
+      entry = { id: cid, body: body };
+      cmtMap[item.id] = entry;
+      ta.readOnly = true; editBtn.classList.remove("saving"); editBtn.textContent = "保存しました";
+      setTimeout(() => { editBtn.textContent = "編集"; }, 1200);
+      loadFrames();
+    });
     grid.appendChild(cell);
   }
 }

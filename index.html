@@ -159,7 +159,7 @@
         <h2>入部までの写真・動画をアップする</h2>
         <p class="note">生まれた頃から、野球を始める頃までの写真・動画です。目安は、写真・動画あわせて10枚以上です。できるだけ横向きの写真や動画を、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。枚数が多い場合は、全てを採用できないことがあります。</p>
         <button type="button" class="pickBtn" id="pickChild">1. 写真・動画を選ぶ</button>
-        <input type="file" class="hiddenFile" id="fileInputChild" accept="image/*,video/*" multiple>
+        <input type="file" class="hiddenFile" id="fileInputChild" multiple>
         <div class="note" id="selChild"></div>
         <button class="primary upBtn" id="uploadBtnChild" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkChild"></div>
@@ -183,7 +183,7 @@
           <option value="代表写真">代表写真（ユニフォーム姿）</option>
         </select>
         <button type="button" class="pickBtn" id="pickJoin">1. 写真・動画を選ぶ</button>
-        <input type="file" class="hiddenFile" id="fileInputJoin" accept="image/*,video/*" multiple>
+        <input type="file" class="hiddenFile" id="fileInputJoin" multiple>
         <div class="note" id="selJoin"></div>
         <button class="primary upBtn" id="uploadBtnJoin" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkJoin"></div>
@@ -202,7 +202,7 @@
         <h2>ベストメモリーの素材をアップする</h2>
         <p class="note">一番の思い出の試合の動画・写真です。写真と動画を組み合わせて、何枚でもアップできます。枚数が多い場合は、全てを採用できないことがあります。</p>
         <button type="button" class="pickBtn" id="pickBest">1. 写真・動画を選ぶ</button>
-        <input type="file" class="hiddenFile" id="fileInputBest" accept="image/*,video/*" multiple>
+        <input type="file" class="hiddenFile" id="fileInputBest" multiple>
         <div class="note" id="selBest"></div>
         <button class="primary upBtn" id="uploadBtnBest" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkBest"></div>
@@ -392,12 +392,15 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
   $(btnId).disabled = true;
   let done = 0, failed = [];
   for (const file of files) {
+    const ext = (file.name.split(".").pop() || "bin").toLowerCase();
+    let kind = file.type.startsWith("video/") ? "video" : (file.type.startsWith("image/") ? "photo" : null);
+    if (!kind && ["mov", "mp4", "m4v"].includes(ext)) kind = "video";
+    if (!kind && ["jpg", "jpeg", "png", "heic", "heif", "gif", "webp"].includes(ext)) kind = "photo";
+    if (!kind) { failed.push(file.name + "（写真・動画ではないため、アップできませんでした）"); continue; }
     try {
-      const ext = (file.name.split(".").pop() || "bin").toLowerCase();
       const path = currentPlayerId + "/" + crypto.randomUUID() + "." + ext;
       const up = await sb.storage.from("media").upload(path, file, { contentType: file.type || undefined, upsert: false });
       if (up.error) throw up.error;
-      const kind = file.type.startsWith("video/") ? "video" : "photo";
       const taken = await takenAtOf(file);
       const ins = await sb.from("media_items").insert({
         player_id: currentPlayerId, storage_path: path, kind: kind,

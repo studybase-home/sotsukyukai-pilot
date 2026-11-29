@@ -607,8 +607,12 @@ async function loadFrames() {
   const bestItems = inCats(["ベストメモリーの試合"]);
   const rep = list.filter(i => i.is_representative || i.category === "代表写真").length;
 
-  const infoDone = !!(info && filled(info.name_origin) && filled(info.join_episode) && filled(info.song1_title));
-  const bestInfoDone = !!(info && filled(info.best_match) && filled(info.best_scene));
+  const infoCount = info ? [info.name_origin, info.join_episode, info.song1_title].filter(filled).length : 0;
+  const infoRatio = infoCount / 3;
+  const infoDone = infoCount === 3;
+  const bestInfoCount = info ? [info.best_date, info.best_match, info.best_scene, info.best_reason].filter(filled).length : 0;
+  const bestInfoRatio = bestInfoCount / 4;
+  const bestInfoDone = bestInfoCount === 4;
 
   const childUp = cap(childItems.length, TARGETS.child);
   const childCmt = childItems.length ? cmtCount(childItems) / childItems.length : 0;
@@ -617,10 +621,10 @@ async function loadFrames() {
   const bestUp = bestItems.length ? 1 : 0;
 
   const framesData = [
-    { ratio: infoDone ? 1 : 0 },
+    { ratio: infoRatio },
     { ratio: (childUp + childCmt) / 2 },
     { ratio: (joinUp + joinCmt) / 2 },
-    { ratio: (bestUp + (bestInfoDone ? 1 : 0)) / 2 }
+    { ratio: (bestUp + bestInfoRatio) / 2 }
   ];
   const pct = Math.round(framesData.reduce((a, r) => a + r.ratio, 0) / framesData.length * 100);
   $("frameFill").style.width = pct + "%";
@@ -629,7 +633,7 @@ async function loadFrames() {
   wrap.innerHTML = "";
 
   const f1 = makeFrame("基本情報", infoDone);
-  f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : "まだです", infoDone, infoDone ? 1 : 0, () => gotoTab("info")));
+  f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : (infoCount > 0 ? "入力途中" : "まだです"), infoDone, infoRatio, () => gotoTab("info")));
   wrap.appendChild(f1.frame);
 
   const f2 = makeFrame("入部までの写真", framesData[1].ratio >= 1);
@@ -653,7 +657,7 @@ async function loadFrames() {
   f4.steps.appendChild(makeStep("素材アップ", bestItems.length + "件", bestItems.length > 0, bestUp, () => gotoTab("best", "uploadCardBest")));
   const ch4 = document.createElement("span"); ch4.className = "fchev"; ch4.textContent = "＞";
   f4.steps.appendChild(ch4);
-  f4.steps.appendChild(makeStep("入力する", bestInfoDone ? "入力済み" : "まだです", bestInfoDone, bestInfoDone ? 1 : 0, () => gotoTab("best", "bestInfoCard")));
+  f4.steps.appendChild(makeStep("入力する", bestInfoDone ? "入力済み" : (bestInfoCount > 0 ? "入力途中" : "まだです"), bestInfoDone, bestInfoRatio, () => gotoTab("best", "bestInfoCard")));
   wrap.appendChild(f4.frame);
 }
 

@@ -378,7 +378,7 @@ $("submitBtn").addEventListener("click", async () => {
   const { data: info } = await sb.from("player_info").select("name_origin, join_episode, song1_title, song2").eq("player_id", currentPlayerId).maybeSingle();
   const infoMissing = !info || !(info.name_origin || "").trim() || !(info.join_episode || "").trim() || !(info.song1_title || "").trim() || !(info.song2 || "").trim();
   if (infoMissing) problems.push("基本情報に入力されていない項目があります");
-  const groups = [["入部までの写真", ["幼い頃"]], ["野球部での写真", ["入部してから", "代表写真"]], ["ベストメモリー", ["ベストメモリーの試合"]]];
+  const groups = [["入部までの写真", ["幼い頃"]], ["野球部での写真", ["入部してから", "代表写真"]]];
   for (const [label, cats] of groups) {
     const miss = (items || []).filter(i => cats.includes(i.category) && !commented.has(i.id)).length;
     if (miss) problems.push("コメントが入力されていない写真が「" + label + "」に" + miss + "件あります");

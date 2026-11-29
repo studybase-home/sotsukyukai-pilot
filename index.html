@@ -84,6 +84,9 @@
   .checkline input { width: 22px; height: 22px; accent-color: var(--red); }
   #loginView { max-width: 420px; margin: 40px auto; padding: 0 14px; }
   .hidden { display: none; }
+  .hiddenFile { display: none; }
+  .pickBtn { width: 100%; padding: 14px; border: 2px dashed var(--navy); background: #fff; color: var(--navy); border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; font-family: inherit; margin-top: 6px; }
+  button.primary:disabled { background: #c9cedb; color: #ffffff; cursor: not-allowed; box-shadow: none; }
 </style>
 </head>
 <body>
@@ -145,10 +148,10 @@
       <div class="card" id="uploadCardChild">
         <h2>入部までの写真・動画をアップする</h2>
         <p class="note">生まれた頃から、野球を始める頃までの写真・動画です。目安は、写真・動画あわせて10枚以上です。できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。</p>
-        <label for="fileInputChild">写真・動画を選ぶ</label>
-        <input type="file" id="fileInputChild" accept="image/*,video/*" multiple>
+        <button type="button" class="pickBtn" id="pickChild">1. 写真・動画を選ぶ</button>
+        <input type="file" class="hiddenFile" id="fileInputChild" accept="image/*,video/*" multiple>
         <div class="note" id="selChild"></div>
-        <button class="primary" id="uploadBtnChild">アップロード</button>
+        <button class="primary" id="uploadBtnChild" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkChild"></div>
         <div class="error" id="uploadErrorChild"></div>
       </div>
@@ -169,10 +172,10 @@
           <option value="入部してから">入部してからの写真・動画</option>
           <option value="代表写真">代表写真（ユニフォーム姿）</option>
         </select>
-        <label for="fileInputJoin">写真・動画を選ぶ</label>
-        <input type="file" id="fileInputJoin" accept="image/*,video/*" multiple>
+        <button type="button" class="pickBtn" id="pickJoin">1. 写真・動画を選ぶ</button>
+        <input type="file" class="hiddenFile" id="fileInputJoin" accept="image/*,video/*" multiple>
         <div class="note" id="selJoin"></div>
-        <button class="primary" id="uploadBtnJoin">アップロード</button>
+        <button class="primary" id="uploadBtnJoin" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkJoin"></div>
         <div class="error" id="uploadErrorJoin"></div>
       </div>
@@ -188,10 +191,10 @@
       <div class="card" id="uploadCardBest">
         <h2>ベストメモリーの素材をアップする</h2>
         <p class="note">一番の思い出の試合の動画・写真です。写真と動画を組み合わせて、何枚でもアップできます。</p>
-        <label for="fileInputBest">写真・動画を選ぶ</label>
-        <input type="file" id="fileInputBest" accept="image/*,video/*" multiple>
+        <button type="button" class="pickBtn" id="pickBest">1. 写真・動画を選ぶ</button>
+        <input type="file" class="hiddenFile" id="fileInputBest" accept="image/*,video/*" multiple>
         <div class="note" id="selBest"></div>
-        <button class="primary" id="uploadBtnBest">アップロード</button>
+        <button class="primary" id="uploadBtnBest" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkBest"></div>
         <div class="error" id="uploadErrorBest"></div>
       </div>
@@ -396,7 +399,7 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
       failed.push(file.name + "（" + (e.message || e) + "）");
     }
   }
-  $(btnId).disabled = false;
+  $(btnId).disabled = true;
   $(inputId).value = "";
   for (const sid of ["selChild", "selJoin", "selBest"]) { const el = $(sid); if (el) el.textContent = ""; }
   if (done) $(okId).textContent = done + "件アップしました。" + doneMessage;
@@ -407,15 +410,19 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
   if (category === "ベストメモリーの試合") loadGridInto("bestGrid", null, ["ベストメモリーの試合"]);
 }
 
-function wireSelCount(inputId, outId) {
+function wireSelCount(inputId, outId, btnId) {
   $(inputId).addEventListener("change", () => {
     const n = ($(inputId).files || []).length;
-    $(outId).textContent = n ? n + "件選ばれています。このまま「アップロード」を押してください。" : "";
+    $(outId).textContent = n ? n + "件選ばれています。次に「2. アップロード」を押してください。" : "";
+    $(btnId).disabled = n === 0;
   });
 }
-wireSelCount("fileInputChild", "selChild");
-wireSelCount("fileInputJoin", "selJoin");
-wireSelCount("fileInputBest", "selBest");
+wireSelCount("fileInputChild", "selChild", "uploadBtnChild");
+wireSelCount("fileInputJoin", "selJoin", "uploadBtnJoin");
+wireSelCount("fileInputBest", "selBest", "uploadBtnBest");
+$("pickChild").addEventListener("click", () => $("fileInputChild").click());
+$("pickJoin").addEventListener("click", () => $("fileInputJoin").click());
+$("pickBest").addEventListener("click", () => $("fileInputBest").click());
 
 $("uploadBtnChild").addEventListener("click", () =>
   doUpload("fileInputChild", "uploadBtnChild", "uploadOkChild", "uploadErrorChild", "幼い頃", "下の「説明を書く」から、それぞれの思い出を書いてください。"));

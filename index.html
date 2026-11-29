@@ -157,7 +157,7 @@
     <div id="panel-child" class="hidden">
       <div class="card" id="uploadCardChild">
         <h2>入部までの写真・動画をアップする</h2>
-        <p class="note">生まれた頃から、野球を始める頃までの写真・動画です。目安は、写真・動画あわせて10枚以上です。できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。</p>
+        <p class="note">生まれた頃から、野球を始める頃までの写真・動画です。目安は、写真・動画あわせて10枚以上です。できるだけ横向きの写真や動画を、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。枚数が多い場合は、全てを採用できないことがあります。</p>
         <button type="button" class="pickBtn" id="pickChild">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputChild" accept="image/*,video/*" multiple>
         <div class="note" id="selChild"></div>
@@ -176,7 +176,7 @@
     <div id="panel-join" class="hidden">
       <div class="card" id="uploadCardJoin">
         <h2>野球部での写真・動画をアップする</h2>
-        <p class="note">入部してからの写真・動画です。目安は、写真・動画あわせて5枚以上です。代表写真（ユニフォーム姿の決め写真1枚）も、種類を選んでここからアップしてください。できるだけ横向きで、元の画質のままアップしてください。</p>
+        <p class="note">入部してからの写真・動画です。目安は、写真・動画あわせて5枚以上です。代表写真（ユニフォーム姿の決め写真1枚）も、種類を選んでここからアップしてください。できるだけ横向きの写真や動画を、元の画質のままアップしてください。枚数が多い場合は、全てを採用できないことがあります。</p>
         <label for="categoryJoin">種類</label>
         <select id="categoryJoin">
           <option value="入部してから">入部してからの写真・動画</option>
@@ -200,7 +200,7 @@
     <div id="panel-best" class="hidden">
       <div class="card" id="uploadCardBest">
         <h2>ベストメモリーの素材をアップする</h2>
-        <p class="note">一番の思い出の試合の動画・写真です。写真と動画を組み合わせて、何枚でもアップできます。</p>
+        <p class="note">一番の思い出の試合の動画・写真です。写真と動画を組み合わせて、何枚でもアップできます。枚数が多い場合は、全てを採用できないことがあります。</p>
         <button type="button" class="pickBtn" id="pickBest">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputBest" accept="image/*,video/*" multiple>
         <div class="note" id="selBest"></div>
@@ -543,6 +543,10 @@ $("commentSaveBtn").addEventListener("click", async () => {
   }
   const rep = $("repCheck").checked;
   if (rep !== !!currentItem.is_representative) {
+    if (rep) {
+      const r0 = await sb.from("media_items").update({ is_representative: false }).eq("player_id", currentPlayerId).eq("is_representative", true);
+      if (r0.error) err = r0.error;
+    }
     const r2 = await sb.from("media_items").update({ is_representative: rep }).eq("id", currentItem.id);
     if (r2.error) err = r2.error; else currentItem.is_representative = rep;
   }
@@ -558,9 +562,9 @@ $("commentSaveBtn").addEventListener("click", async () => {
     if (r3.error) err = r3.error; else currentItem.taken_at = newTaken;
   }
   if (err) { $("commentError").textContent = "保存に失敗しました：" + err.message; return; }
-  $("commentOk").textContent = "保存しました。";
   reloadAllGrids();
   loadFrames();
+  $("detail").style.display = "none";
 });
 
 $("deleteBtn").addEventListener("click", async () => {

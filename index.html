@@ -44,10 +44,13 @@
   button.primary { width: 100%; background: var(--navy); color: #fff; border: none; border-radius: 999px; padding: 14px; font-size: 16px; font-weight: 800; margin-top: 14px; box-shadow: inset 0 -4px 0 var(--red); font-family: inherit; }
   button.primary:disabled { background: #98a5b8; box-shadow: none; }
   .error { color: var(--red-dark); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
-  .ok { color: var(--navy); font-size: 14px; font-weight: 700; margin-top: 10px; }
-  .tabs { position: sticky; top: 8px; z-index: 5; display: flex; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(23,38,74,.10); }
-  .tabs button { flex: 1; border: none; background: transparent; color: var(--navy); border-radius: 999px; padding: 11px 1px; font-size: 13px; font-weight: 800; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; line-height: 1.25; }
-  .tabs button.active { background: var(--navy); color: #fff; box-shadow: inset 0 -3px 0 var(--red); }
+  .ok { color: var(--red); font-size: 14px; font-weight: 700; margin-top: 10px; }
+  #selChild, #selJoin, #selBest { color: var(--red); font-weight: 700; }
+  .tabs { position: relative; z-index: 2; display: flex; gap: 4px; padding: 0 12px; margin-bottom: 0; }
+  .panelBox { background: #fff; border: 2px solid var(--navy); border-radius: 6px 6px 18px 18px; padding: 14px 12px 2px; margin-bottom: 16px; position: relative; z-index: 1; }
+  .panelBox .card { background: var(--paper); box-shadow: none; }
+  .tabs button { flex: 1; border: 2px solid var(--navy); border-bottom: none; background: #ddd5bf; color: var(--navy); border-radius: 14px 14px 0 0; padding: 9px 1px 12px; margin-top: 8px; margin-bottom: -2px; font-size: 13px; font-weight: 800; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; line-height: 1.25; cursor: pointer; }
+  .tabs button.active { background: #fff; margin-top: 0; padding-top: 12px; box-shadow: inset 0 4px 0 var(--red); }
   .bar { height: 14px; background: #e9e2cf; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
   .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; transition: width .4s; }
   .mini { height: 6px; background: #eee3c8; border-radius: 999px; overflow: hidden; margin-top: 8px; }
@@ -59,6 +62,7 @@
   .frame .ftitle .fname { flex: 1; }
   .frame .ftitle .fnote { font-size: 12px; color: var(--muted); font-weight: 700; }
   .frame .ftitle .fred { color: var(--red); }
+  .fred { color: var(--red); }
   .frame .fsteps { display: flex; align-items: stretch; gap: 6px; flex-wrap: nowrap; margin-top: 8px; }
   .fstep { position: relative; overflow: hidden; flex: 1 1 0; min-width: 0; border: 2px solid var(--navy); background: #fff; border-radius: 10px; padding: 10px 6px; font-size: 14px; font-weight: 800; color: var(--navy); cursor: pointer; text-align: center; white-space: normal; line-height: 1.3; font-family: inherit; box-shadow: 0 2px 0 rgba(23,38,74,.35); }
   .fstep:active { transform: translateY(2px); box-shadow: none; }
@@ -81,6 +85,7 @@
   .grid .cell .ginput[readonly] { background: #fff; border: 1.5px dashed #aeb6c6; color: #333; }
   .grid .cell .miniBtn { margin-top: 6px; padding: 7px 18px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--navy); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; }
   .grid .cell .miniBtn.saving { background: var(--red); border-color: var(--red); color: #fff; }
+  .grid .cell .miniBtn.delBtn { background: #fff; color: var(--red); border-color: var(--red); margin-left: 6px; }
   .deadlineBox { background: #fff3d6; border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 12px; font-weight: 700; color: var(--navy); margin: 10px 0; font-size: 14px; line-height: 1.7; }
   .submittedBox { background: #fdeef0; border: 1.5px solid var(--red); border-radius: 12px; padding: 10px 12px; font-weight: 700; color: var(--navy); margin: 10px 0; font-size: 14px; line-height: 1.7; }
   body.locked .pickBtn, body.locked .upBtn, body.locked .miniBtn, body.locked #infoSaveBtn, body.locked #bestSaveBtn, body.locked #commentSaveBtn, body.locked #deleteBtn, body.locked #uploadCardChild, body.locked #uploadCardJoin, body.locked #uploadCardBest { display: none !important; }
@@ -128,7 +133,11 @@
   <main>
     <div class="card">
       <h2>お願い</h2>
-      <p class="note"><span class="lead">このサイトでは、卒球会ムービーのための素材を集めます。</span>お子さんが生まれてから今日までの写真・動画を、ムービーに使います。生まれた頃から入部するまでの写真と、野球部での写真・動画をアップして、1枚ずつ、その頃のお子さんの様子や思い出を書いてください。名前の由来や入部したきっかけ、ムービーで流したい曲、ベストメモリーの試合についての入力もお願いします。全部できたら、最後に「提出する」を押してください。去年の卒球会ムービーは<a href="https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NRFSQ7ntIK/view?usp=sharing" target="_blank" rel="noopener">こちらから</a>見られます。</p>
+      <p class="note">6年生の保護者の皆様、お子さんの活動のサポート、大変お疲れ様でした<br>
+      <span class="lead">このサイトでは、卒球会ムービーのための素材を集めます。</span>お子さんが生まれてから今日までの写真・動画を、ムービーに使います。生まれた頃から入部するまでの写真と、野球部での写真・動画をアップして、1枚ずつ、その頃のお子さんの様子や思い出を書いてください。<br>
+      野球部の活動で一番印象に残った「ベストメモリー」についても、写真や動画と、その説明をお願いします<br>
+      全部できたら、最後に「提出する」を押してください。</p>
+      <p class="note">去年の卒球会ムービーは<a href="https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NRFSQ7ntIK/view?usp=sharing" target="_blank" rel="noopener">こちらから</a>見られますので、参考にして下さい。</p>
       <div class="deadlineBox">締切：写真・動画は12月23日（水）まで<br>説明は1月16日（土）まで</div>
       <p class="note">一度アップした素材や説明は、提出するまではいつでも削除・編集できます。</p>
       <div id="submittedBanner" class="submittedBox hidden">提出済みです。内容を見ることはできますが、編集はできません。編集したい場合は、@CHIHIROまでお知らせください。</div>
@@ -150,13 +159,16 @@
       <button type="button" data-tab="best">ベストメモリー</button>
     </div>
 
+    <div class="panelBox">
     <div id="panel-info">
       <div class="card">
         <h2>基本情報を入力する</h2>
         <label for="f_name_origin">名前の由来</label>
-        <textarea id="f_name_origin" placeholder="例：○○という意味を込めて／家族の名前から など"></textarea>
+        <textarea id="f_name_origin" maxlength="100" placeholder="例：○○という意味を込めて／家族の名前から など"></textarea>
+        <p class="note">目安：50文字くらいまで（最大100文字）</p>
         <label for="f_join_episode">野球を始めたきっかけ・入部したときのエピソード</label>
-        <textarea id="f_join_episode" placeholder="例：体験会で○○だったので、その場で入部を決めた など"></textarea>
+        <textarea id="f_join_episode" maxlength="200" placeholder="例：体験会で○○だったので、その場で入部を決めた など"></textarea>
+        <p class="note">目安：100文字くらいまで（最大200文字）</p>
         <label for="f_song1">希望曲（曲名とアーティスト）</label>
         <input type="text" id="f_song1" placeholder="例：Jonas Blue・BE:FIRSTのDon't Wake Me Up">
         <p class="note">GReeeeNの「キセキ」は希望が重なりやすいため、可能な限り他の曲にしてください。</p>
@@ -171,7 +183,7 @@
     <div id="panel-child" class="hidden">
       <div class="card" id="uploadCardChild">
         <h2>入部までの写真・動画をアップする</h2>
-        <p class="note">生まれた頃から、野球を始める頃までの写真・動画です。目安は、写真・動画あわせて10枚以上です。できるだけ横向きの写真や動画を、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。枚数が多い場合は、全てを採用できないことがあります。動画は1本2GBまでです。大きすぎる動画はご相談ください。</p>
+        <p class="note">生まれた頃から、野球を始める頃までの写真・動画です。目安は、写真・動画あわせて10枚<span class="fred">以上</span>です。できるだけ<span class="fred">横向き</span>の写真や動画を、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。枚数が多い場合は、全てを採用できないことがあります。動画は1本2GBまでです。大きすぎる動画はご相談ください。</p>
         <button type="button" class="pickBtn" id="pickChild">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputChild" multiple>
         <div class="note" id="selChild"></div>
@@ -182,7 +194,7 @@
       </div>
       <div class="card" id="gridCardChild">
         <h2>説明を書く</h2>
-        <p class="note">タップすると大きく表示され、その写真・動画への説明（思い出）を書けます。その頃の様子や、本人の人柄が伝わるエピソードもぜひ書いてください。</p>
+        <p class="note">タップすると大きく表示され、その写真・動画への説明（思い出）を書けます。その頃の様子や、本人の人柄が伝わるエピソードもぜひ書いてください。説明は、1枚につき30文字くらいまでが目安です（最大60文字）。</p>
         <div class="grid" id="gridChild"></div>
         <div class="error" id="gridErrorChild"></div>
       </div>
@@ -191,7 +203,7 @@
     <div id="panel-join" class="hidden">
       <div class="card" id="uploadCardJoin">
         <h2>野球部での写真・動画をアップする</h2>
-        <p class="note">入部してからの写真・動画です。目安は、写真・動画あわせて5枚以上です。代表写真（ユニフォーム姿の決め写真1枚）も、種類を選んでここからアップしてください。できるだけ横向きの写真や動画を、元の画質のままアップしてください。枚数が多い場合は、全てを採用できないことがあります。動画は1本2GBまでです。大きすぎる動画はご相談ください。</p>
+        <p class="note">入部してからの写真・動画です。目安は、写真・動画あわせて5枚<span class="fred">以上</span>です。代表写真（ユニフォーム姿の決め写真1枚）も、種類を選んでここからアップしてください。できるだけ<span class="fred">横向き</span>の写真や動画を、元の画質のままアップしてください。枚数が多い場合は、全てを採用できないことがあります。動画は1本2GBまでです。大きすぎる動画はご相談ください。</p>
         <label for="categoryJoin">種類</label>
         <select id="categoryJoin">
           <option value="入部してから">入部してからの写真・動画</option>
@@ -207,7 +219,7 @@
       </div>
       <div class="card" id="gridCardJoin">
         <h2>説明を書く</h2>
-        <p class="note">タップすると大きく表示され、その写真・動画への説明（思い出）を書けます。その頃の様子や、本人の人柄が伝わるエピソードもぜひ書いてください。</p>
+        <p class="note">タップすると大きく表示され、その写真・動画への説明（思い出）を書けます。その頃の様子や、本人の人柄が伝わるエピソードもぜひ書いてください。説明は、1枚につき30文字くらいまでが目安です（最大60文字）。</p>
         <div class="grid" id="gridJoin"></div>
         <div class="error" id="gridErrorJoin"></div>
       </div>
@@ -216,7 +228,7 @@
     <div id="panel-best" class="hidden">
       <div class="card" id="uploadCardBest">
         <h2>ベストメモリーの素材をアップする</h2>
-        <p class="note">一番の思い出の試合の動画・写真です。目安は、写真5枚以上、または動画1つ以上です。写真と動画の組み合わせでも大丈夫です。枚数が多い場合は、全てを採用できないことがあります。動画は1本2GBまでです。大きすぎる動画はご相談ください。</p>
+        <p class="note">一番の思い出の試合の動画・写真です。目安は、写真5枚<span class="fred">以上</span>、または動画1つ<span class="fred">以上</span>です。写真と動画の組み合わせでも大丈夫です。できるだけ<span class="fred">横向き</span>の写真や動画を、元の画質のままアップしてください。枚数が多い場合は、全てを採用できないことがあります。動画は1本2GBまでです。大きすぎる動画はご相談ください。</p>
         <button type="button" class="pickBtn" id="pickBest">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputBest" multiple>
         <div class="note" id="selBest"></div>
@@ -233,13 +245,16 @@
         <label for="b_best_match">大会名・試合</label>
         <input type="text" id="b_best_match" placeholder="例：秋季大会千代田区決勝">
         <label for="b_best_scene">どんな場面でしたか</label>
-        <textarea id="b_best_scene"></textarea>
+        <textarea id="b_best_scene" maxlength="200"></textarea>
+        <p class="note">目安：100文字くらいまで（最大200文字）</p>
         <label for="b_best_reason">それがベストメモリーの理由</label>
-        <textarea id="b_best_reason"></textarea>
+        <textarea id="b_best_reason" maxlength="200"></textarea>
+        <p class="note">目安：100文字くらいまで（最大200文字）</p>
         <button class="primary" id="bestSaveBtn">ベストメモリーを保存</button>
         <div class="ok" id="bestOk"></div>
         <div class="error" id="bestError"></div>
       </div>
+    </div>
     </div>
   </main>
 </div>
@@ -252,7 +267,7 @@
     <input type="text" id="dTaken" placeholder="例：2026年7月／3さいごろ／2020年4月21日">
     <p class="note">撮影した頃を直したら、下の「保存する」を押してください。</p>
     <label for="commentBody" id="commentLabel">この写真・動画への説明</label>
-    <textarea id="commentBody" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
+    <textarea id="commentBody" maxlength="60" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
     <div class="checkline" id="repLine">
       <input type="checkbox" id="repCheck">
       <label for="repCheck" style="margin:0;font-weight:400;">代表写真にする（ユニフォーム姿の決め写真）</label>
@@ -282,6 +297,8 @@ const LAST_YEAR_URL = "https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NR
 let currentPlayerId = null;
 let isAdminUser = false;
 let submitted = false;
+const savedComments = {};
+let localInfo = null;
 let initDoneFor = null;
 let playersCache = [];
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -373,7 +390,7 @@ $("submitBtn").addEventListener("click", async () => {
   }
   const problems = [];
   const child = (items || []).filter(i => i.category === "幼い頃");
-  const join = (items || []).filter(i => i.category === "入部してから");
+  const join = (items || []).filter(i => i.category === "入部してから" || i.category === "代表写真");
   const repN = (items || []).filter(i => i.is_representative).length;
   if (child.length < TARGETS.child) problems.push("入部までの写真・動画の枚数が足りません（いま" + child.length + "枚、目安" + TARGETS.child + "枚）");
   if (join.length < TARGETS.join) problems.push("野球部での写真・動画の枚数が足りません（いま" + join.length + "枚、目安" + TARGETS.join + "枚）");
@@ -468,6 +485,7 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
   $(okId).textContent = ""; $(errId).textContent = "";
   if (!files.length) { $(errId).textContent = "写真・動画を選んでください。"; return; }
   $(btnId).disabled = true;
+  $(okId).textContent = "アップロード中…";
   let done = 0, failed = [];
   for (const file of files) {
     const ext = (file.name.split(".").pop() || "bin").toLowerCase();
@@ -490,7 +508,9 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
       done++;
       $(okId).textContent = "アップロード中… " + done + " / " + files.length;
     } catch (e) {
-      failed.push(file.name + "（" + (e.message || e) + "）");
+      let em = String((e && e.message) || e);
+      if (em.includes("exceeded the maximum allowed size")) em = "ファイルが大きすぎて、アップできませんでした";
+      failed.push(file.name + "（" + em + "）");
     }
   }
   $(btnId).disabled = true;
@@ -578,7 +598,7 @@ async function loadGridInto(gridId, errId, cats) {
     if (noCmt) {
       cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div></div>";
     } else {
-      cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集する</button></div></div>";
+      cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly maxlength='60' placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集する</button><button type='button' class='miniBtn delBtn'>削除</button></div></div>";
     }
     const ta = cell.querySelector(".ginput");
     const editBtn = cell.querySelector(".miniBtn");
@@ -619,8 +639,20 @@ async function loadGridInto(gridId, errId, cats) {
       if (err) { alert("保存に失敗しました：" + err.message); return; }
       entry = { id: cid, body: body };
       cmtMap[item.id] = entry;
+      savedComments[item.id] = body;
       ta.readOnly = true; editBtn.classList.remove("saving"); editBtn.textContent = "保存しました";
       setTimeout(() => { editBtn.textContent = "編集する"; }, 1200);
+      loadFrames();
+    });
+    const delBtn = cell.querySelector(".delBtn");
+    if (delBtn) delBtn.addEventListener("click", async () => {
+      if (submitted) return;
+      if (!confirm("この写真・動画を削除しますか？")) return;
+      delBtn.disabled = true;
+      await sb.storage.from("media").remove([item.storage_path]);
+      const r = await sb.from("media_items").delete().eq("id", item.id);
+      if (r.error) { alert("削除に失敗しました：" + r.error.message); delBtn.disabled = false; return; }
+      reloadAllGrids();
       loadFrames();
     });
     grid.appendChild(cell);
@@ -671,6 +703,7 @@ $("commentSaveBtn").addEventListener("click", async () => {
     err = r.error; if (!err) currentCommentId = r.data && r.data[0] ? r.data[0].id : currentCommentId;
   }
   }
+  if (currentItem.category !== "ベストメモリーの試合" && !err) savedComments[currentItem.id] = body;
   const rep = $("repCheck").checked;
   if (rep !== !!currentItem.is_representative) {
     if (rep) {
@@ -730,6 +763,7 @@ $("infoSaveBtn").addEventListener("click", async () => {
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("infoError").textContent = "保存に失敗しました：" + error.message; return; }
   $("infoOk").textContent = "保存しました。";
+  localInfo = Object.assign({}, localInfo || {}, row);
   loadFrames();
 });
 
@@ -755,6 +789,7 @@ $("bestSaveBtn").addEventListener("click", async () => {
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("bestError").textContent = "保存に失敗しました：" + error.message; return; }
   $("bestOk").textContent = "保存しました。";
+  localInfo = Object.assign({}, localInfo || {}, row);
   loadFrames();
 });
 
@@ -794,7 +829,9 @@ async function loadFrames() {
     const { data: cmts } = await sb.from("comments").select("media_id").in("media_id", ids);
     commented = new Set((cmts || []).map(c => c.media_id));
   }
-  const { data: info } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
+  for (const mid in savedComments) { if ((savedComments[mid] || "").trim()) commented.add(mid); }
+  const { data: infoDb } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
+  const info = localInfo ? Object.assign({}, infoDb || {}, localInfo) : infoDb;
   const filled = (v) => !!(v && String(v).trim());
   const inCats = (cats) => list.filter(i => cats.includes(i.category));
   const cmtCount = (arr) => arr.filter(i => commented.has(i.id)).length;
@@ -815,7 +852,7 @@ async function loadFrames() {
 
   const childUp = cap(childItems.length, TARGETS.child);
   const childCmt = childItems.length ? cmtCount(childItems) / childItems.length : 0;
-  const joinUp = cap(joinItems.length, TARGETS.join);
+  const joinUp = cap(joinGridItems.length, TARGETS.join);
   const joinCmt = joinGridItems.length ? cmtCount(joinGridItems) / joinGridItems.length : 0;
   const bestPhotos = bestItems.filter(i => i.kind !== "video").length;
   const bestVideos = bestItems.filter(i => i.kind === "video").length;

@@ -145,6 +145,7 @@
         <p class="note">生まれた頃から、野球を始める頃までの写真・動画です。目安は、写真・動画あわせて10枚以上です。できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。</p>
         <label for="fileInputChild">写真・動画を選ぶ</label>
         <input type="file" id="fileInputChild" accept="image/*,video/*" multiple>
+        <div class="note" id="selChild"></div>
         <button class="primary" id="uploadBtnChild">アップロード</button>
         <div class="ok" id="uploadOkChild"></div>
         <div class="error" id="uploadErrorChild"></div>
@@ -168,6 +169,7 @@
         </select>
         <label for="fileInputJoin">写真・動画を選ぶ</label>
         <input type="file" id="fileInputJoin" accept="image/*,video/*" multiple>
+        <div class="note" id="selJoin"></div>
         <button class="primary" id="uploadBtnJoin">アップロード</button>
         <div class="ok" id="uploadOkJoin"></div>
         <div class="error" id="uploadErrorJoin"></div>
@@ -186,6 +188,7 @@
         <p class="note">一番の思い出の試合の動画・写真です。写真と動画を組み合わせて、何枚でもアップできます。</p>
         <label for="fileInputBest">写真・動画を選ぶ</label>
         <input type="file" id="fileInputBest" accept="image/*,video/*" multiple>
+        <div class="note" id="selBest"></div>
         <button class="primary" id="uploadBtnBest">アップロード</button>
         <div class="ok" id="uploadOkBest"></div>
         <div class="error" id="uploadErrorBest"></div>
@@ -393,6 +396,7 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
   }
   $(btnId).disabled = false;
   $(inputId).value = "";
+  for (const sid of ["selChild", "selJoin", "selBest"]) { const el = $(sid); if (el) el.textContent = ""; }
   if (done) $(okId).textContent = done + "件アップしました。" + doneMessage;
   if (failed.length) $(errId).textContent = "アップできなかったものがあります：\n" + failed.join("\n");
   loadFrames();
@@ -400,6 +404,16 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
   if (category === "入部してから" || category === "代表写真") loadGridInto("gridJoin", "gridErrorJoin", ["入部してから", "代表写真"]);
   if (category === "ベストメモリーの試合") loadGridInto("bestGrid", null, ["ベストメモリーの試合"]);
 }
+
+function wireSelCount(inputId, outId) {
+  $(inputId).addEventListener("change", () => {
+    const n = ($(inputId).files || []).length;
+    $(outId).textContent = n ? n + "件選ばれています。このまま「アップロード」を押してください。" : "";
+  });
+}
+wireSelCount("fileInputChild", "selChild");
+wireSelCount("fileInputJoin", "selJoin");
+wireSelCount("fileInputBest", "selBest");
 
 $("uploadBtnChild").addEventListener("click", () =>
   doUpload("fileInputChild", "uploadBtnChild", "uploadOkChild", "uploadErrorChild", "幼い頃", "下の「説明を書く」から、それぞれの思い出を書いてください。"));

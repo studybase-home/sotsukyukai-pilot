@@ -7,39 +7,54 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
 <style>
+  :root {
+    --navy: #17264a;
+    --navy-dark: #101b36;
+    --red: #c8102e;
+    --red-dark: #a50d26;
+    --gold: #f0ad1a;
+    --paper: #f7f3ea;
+    --line: #e6dfcd;
+    --ink: #23262b;
+    --muted: #62676f;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: #f6f4ef; color: #222; }
-  header { background: #1d4e89; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  body { margin: 0; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; background: var(--paper); color: var(--ink); }
+  header { background: var(--navy); border-bottom: 4px solid var(--gold); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(16,27,54,.18); }
   header .title { font-size: 17px; font-weight: 700; }
-  header button { background: transparent; border: 1px solid #fff; color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  header button { background: rgba(255,255,255,.06); border: 1px solid var(--gold); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  header select { border: 1px solid var(--gold); color: var(--navy); background: #fff; }
   main { padding: 14px; max-width: 720px; margin: 0 auto; }
-  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .card h2 { font-size: 16px; margin: 0 0 10px; }
-  .card p.note { font-size: 13px; color: #555; line-height: 1.6; margin: 6px 0; }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(23,38,74,.08); }
+  .card h2 { font-size: 16px; margin: 0 0 10px; color: var(--navy); border-left: 5px solid var(--red); padding-left: 10px; line-height: 1.35; }
+  .card p.note { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 6px 0; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 6px; color: #2c3852; }
   input[type=text], input[type=password], input[type=date], select, textarea {
-    width: 100%; font-size: 16px; padding: 11px; border: 1px solid #ccc; border-radius: 10px; background: #fff;
+    width: 100%; font-size: 16px; padding: 11px; border: 1px solid #c8ccd2; border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  input[type=text]:focus, input[type=password]:focus, input[type=date]:focus, select:focus, textarea:focus {
+    outline: 3px solid rgba(240,173,26,.35); border-color: var(--navy);
   }
   textarea { min-height: 84px; line-height: 1.6; }
-  button.primary { width: 100%; background: #1d4e89; color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; margin-top: 14px; }
-  button.primary:disabled { background: #9db8d2; }
-  .error { color: #b00020; font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
-  .ok { color: #1b7a43; font-size: 14px; margin-top: 10px; }
+  button.primary { width: 100%; background: var(--navy); color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700; margin-top: 14px; box-shadow: inset 0 -4px 0 var(--red); }
+  button.primary:disabled { background: #98a5b8; box-shadow: none; }
+  .error { color: var(--red-dark); font-size: 14px; margin-top: 10px; white-space: pre-wrap; }
+  .ok { color: var(--navy); font-size: 14px; font-weight: 700; margin-top: 10px; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .grid .cell { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #ddd; }
+  .grid .cell { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #dde1e8; }
   .grid .cell img, .grid .cell video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .grid .cell .badge { position: absolute; left: 4px; top: 4px; background: #e8a13a; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
-  .grid .cell .cmt { position: absolute; right: 4px; bottom: 4px; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
-  .grid .cell .vmark { position: absolute; left: 4px; bottom: 4px; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
-  #detail { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 10; overflow-y: auto; }
-  #detail .sheet { background: #fff; margin: 24px 12px; border-radius: 14px; padding: 16px; max-width: 680px; margin-left: auto; margin-right: auto; }
+  .grid .cell .badge { position: absolute; left: 4px; top: 4px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(16,27,54,.25); }
+  .grid .cell .cmt { position: absolute; right: 4px; bottom: 4px; background: rgba(23,38,74,.84); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+  .grid .cell .vmark { position: absolute; left: 4px; bottom: 4px; background: rgba(165,13,38,.9); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+  #detail { position: fixed; inset: 0; background: rgba(16,27,54,.62); display: none; z-index: 10; overflow-y: auto; }
+  #detail .sheet { background: #fff; border-top: 6px solid var(--gold); margin: 24px 12px; border-radius: 14px; padding: 16px; max-width: 680px; margin-left: auto; margin-right: auto; }
   #detail img, #detail video { width: 100%; border-radius: 10px; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
-  button.sub { width: 100%; background: #eee; color: #333; border: none; border-radius: 10px; padding: 12px; font-size: 15px; margin-top: 10px; }
-  button.danger { width: 100%; background: #fff; color: #b00020; border: 1px solid #b00020; border-radius: 10px; padding: 12px; font-size: 15px; margin-top: 10px; }
+  button.sub { width: 100%; background: #edf0f4; color: var(--navy); border: 1px solid #d5dae2; border-radius: 10px; padding: 12px; font-size: 15px; margin-top: 10px; }
+  button.danger { width: 100%; background: #fff7f7; color: var(--red-dark); border: 1px solid var(--red-dark); border-radius: 10px; padding: 12px; font-size: 15px; margin-top: 10px; }
   .checkline { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 15px; }
-  .checkline input { width: 22px; height: 22px; }
+  .checkline input { width: 22px; height: 22px; accent-color: var(--red); }
   #loginView { max-width: 420px; margin: 40px auto; padding: 0 14px; }
   .hidden { display: none; }
 </style>

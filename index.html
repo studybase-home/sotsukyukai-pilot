@@ -31,6 +31,7 @@
   .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(23,38,74,.08); }
   .card h2 { font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; font-size: 17px; font-weight: 900; margin: 0 0 10px; color: var(--navy); border-left: 5px solid var(--red); padding-left: 10px; line-height: 1.35; }
   .card p.note { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 6px 0; }
+  .card p.note .lead { color: var(--navy); font-weight: 700; }
   .card p.note a { color: var(--red-dark); font-weight: 700; }
   label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; color: #2c3852; }
   input[type=text], input[type=password], input[type=date], select, textarea {
@@ -127,7 +128,7 @@
   <main>
     <div class="card">
       <h2>お願い</h2>
-      <p class="note">このサイトでは、卒球会ムービーのための素材を集めます。去年の卒球会ムービーは<a href="https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NRFSQ7ntIK/view?usp=sharing" target="_blank" rel="noopener">こちらから</a>見られます。</p>
+      <p class="note"><span class="lead">このサイトでは、卒球会ムービーのための素材を集めます。</span>去年の卒球会ムービーは<a href="https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NRFSQ7ntIK/view?usp=sharing" target="_blank" rel="noopener">こちらから</a>見られます。</p>
       <div class="deadlineBox">締切：写真・動画は12月23日（水）まで<br>説明は1月16日（土）まで</div>
       <p class="note">一度アップした素材や説明は、提出するまではいつでも削除・編集できます。</p>
       <div id="submittedBanner" class="submittedBox hidden">提出済みです。内容を見ることはできますが、編集はできません。編集したい場合は、@CHIHIROまでお知らせください。</div>
@@ -247,9 +248,9 @@
   <div class="sheet">
     <div id="detailMedia"></div>
     <p class="note" id="detailMeta"></p>
-    <label for="dTaken">撮影した日（だいたいで大丈夫です）</label>
-    <input type="date" id="dTaken">
-    <p class="note">撮影日を直したら、下の「保存する」を押してください。</p>
+    <label for="dTaken">撮影した頃（だいたいで大丈夫です）</label>
+    <input type="text" id="dTaken" placeholder="例：2026年7月／3さいごろ／2020年4月21日">
+    <p class="note">撮影した頃を直したら、下の「保存する」を押してください。</p>
     <label for="commentBody" id="commentLabel">この写真・動画への説明</label>
     <textarea id="commentBody" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
     <div class="checkline" id="repLine">
@@ -571,7 +572,7 @@ async function loadGridInto(gridId, errId, cats) {
       thumb = "<img src='" + (signed ? signed.signedUrl : "") + "' alt='' loading='lazy'>";
     }
     if (item.is_representative) thumb += "<span class='badge'>代表写真</span>";
-    const whenG = item.taken_at ? new Date(item.taken_at).toLocaleDateString("ja-JP") : "日付不明";
+    const whenG = item.taken_label || (item.taken_at ? new Date(item.taken_at).toLocaleDateString("ja-JP") : "日付不明");
     let entry = cmtMap[item.id] || null;
     const noCmt = cats.includes("ベストメモリーの試合");
     if (noCmt) {
@@ -639,10 +640,9 @@ async function openDetail(item, url) {
     ? "<video src='" + url + "' controls playsinline></video>"
     : "<img src='" + url + "' alt=''>";
   $("detailMeta").textContent = "種類：" + (item.category || "未分類");
-  if (item.taken_at) {
-    const dd = new Date(item.taken_at);
-    $("dTaken").value = dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0");
-  } else { $("dTaken").value = ""; }
+  if (item.taken_label) { $("dTaken").value = item.taken_label; }
+  else if (item.taken_at) { $("dTaken").value = new Date(item.taken_at).toLocaleDateString("ja-JP"); }
+  else { $("dTaken").value = ""; }
   $("repCheck").checked = !!item.is_representative;
   $("repLine").style.display = item.category === "幼い頃" ? "none" : "";
   const isBest = item.category === "ベストメモリーの試合";
@@ -680,16 +680,16 @@ $("commentSaveBtn").addEventListener("click", async () => {
     const r2 = await sb.from("media_items").update({ is_representative: rep }).eq("id", currentItem.id);
     if (r2.error) err = r2.error; else currentItem.is_representative = rep;
   }
-  const dv = $("dTaken").value;
-  let curD = "";
-  if (currentItem.taken_at) {
-    const cd = new Date(currentItem.taken_at);
-    curD = cd.getFullYear() + "-" + String(cd.getMonth() + 1).padStart(2, "0") + "-" + String(cd.getDate()).padStart(2, "0");
-  }
-  if (dv !== curD) {
-    const newTaken = dv ? new Date(dv + "T12:00:00").toISOString() : null;
-    const r3 = await sb.from("media_items").update({ taken_at: newTaken }).eq("id", currentItem.id);
-    if (r3.error) err = r3.error; else currentItem.taken_at = newTaken;
+  const newLabel = $("dTaken").value.trim();
+  if (newLabel !== (currentItem.taken_label || "")) {
+    const patch = { taken_label: newLabel || null };
+    const nums = newLabel.match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/);
+    if (nums) {
+      patch.taken_at = new Date(+nums[1], +nums[2] - 1, nums[3] ? +nums[3] : 15, 12, 0, 0).toISOString();
+    }
+    const r3 = await sb.from("media_items").update(patch).eq("id", currentItem.id);
+    if (r3.error) err = r3.error;
+    else { currentItem.taken_label = newLabel || null; if (patch.taken_at) currentItem.taken_at = patch.taken_at; }
   }
   if (err) { $("commentError").textContent = "保存に失敗しました：" + err.message; return; }
   reloadAllGrids();

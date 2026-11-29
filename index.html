@@ -91,6 +91,9 @@
   body.locked .pickBtn, body.locked .upBtn, body.locked .miniBtn, body.locked #infoSaveBtn, body.locked #bestSaveBtn, body.locked #commentSaveBtn, body.locked #deleteBtn, body.locked #uploadCardChild, body.locked #uploadCardJoin, body.locked #uploadCardBest { display: none !important; }
   .grid .cell .badge { position: absolute; left: 4px; top: 4px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(16,27,54,.25); }
   .grid .cell .vmark { position: absolute; left: 4px; bottom: 4px; background: rgba(165,13,38,.9); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+  .grid.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid.tiles .cell { padding: 0; overflow: hidden; }
+  .grid.tiles .cell .thumb { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
   #detail { position: fixed; inset: 0; background: rgba(16,27,54,.62); display: none; z-index: 10; overflow-y: auto; }
   #detail .sheet { background: #fff; border-top: 6px solid var(--gold); margin: 24px 12px; border-radius: 18px; padding: 16px; max-width: 680px; margin-left: auto; margin-right: auto; }
   #detail img, #detail video { width: 100%; border-radius: 12px; }
@@ -239,17 +242,11 @@
       </div>
       <div class="card" id="bestInfoCard">
         <h2>ベストメモリーについて入力する</h2>
-        <div class="grid" id="bestGrid"></div>
-        <label for="b_best_date">ベストメモリーの日付</label>
-        <input type="text" id="b_best_date" placeholder="例：2026年9月20日">
-        <label for="b_best_match">大会名・試合</label>
-        <input type="text" id="b_best_match" placeholder="例：秋季大会千代田区決勝">
-        <label for="b_best_scene">どんな場面でしたか</label>
-        <textarea id="b_best_scene" maxlength="200"></textarea>
-        <p class="note">目安：100文字くらいまで（最大200文字）</p>
-        <label for="b_best_reason">それがベストメモリーの理由</label>
-        <textarea id="b_best_reason" maxlength="200"></textarea>
-        <p class="note">目安：100文字くらいまで（最大200文字）</p>
+        <p class="note">ベストメモリーについては、個別の写真・動画への説明は必要ありません。</p>
+        <div class="grid tiles" id="bestGrid"></div>
+        <label for="b_best_memory">どんな思い出ですか</label>
+        <textarea id="b_best_memory" maxlength="400"></textarea>
+        <p class="note">最大400文字まで書けます。書きたい人は、たっぷり書いて大丈夫です。</p>
         <button class="primary" id="bestSaveBtn">ベストメモリーを保存</button>
         <div class="ok" id="bestOk"></div>
         <div class="error" id="bestError"></div>
@@ -399,9 +396,11 @@ $("submitBtn").addEventListener("click", async () => {
   const bestP = (items || []).filter(i => i.category === "ベストメモリーの試合" && i.kind !== "video").length;
   const bestV = (items || []).filter(i => i.category === "ベストメモリーの試合" && i.kind === "video").length;
   if (!(bestP >= 5 || bestV >= 1)) problems.push("ベストメモリーの素材が足りません（目安：写真5枚以上、または動画1つ以上）");
-  const { data: info } = await sb.from("player_info").select("name_origin, join_episode, song1_title, song2").eq("player_id", currentPlayerId).maybeSingle();
+  const { data: info } = await sb.from("player_info").select("name_origin, join_episode, song1_title, song2, best_reason, best_scene").eq("player_id", currentPlayerId).maybeSingle();
   const infoMissing = !info || !(info.name_origin || "").trim() || !(info.join_episode || "").trim() || !(info.song1_title || "").trim() || !(info.song2 || "").trim();
   if (infoMissing) problems.push("基本情報に入力されていない項目があります");
+  const bestMemoryMissing = !info || !((info.best_reason || "").trim() || (info.best_scene || "").trim());
+  if (bestMemoryMissing) problems.push("ベストメモリーの思い出が入力されていません");
   const groups = [["入部までの写真・動画", ["幼い頃"]], ["野球部での写真・動画", ["入部してから", "代表写真"]]];
   for (const [label, cats] of groups) {
     const miss = (items || []).filter(i => cats.includes(i.category) && !commented.has(i.id)).length;
@@ -523,6 +522,7 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
   if (category === "幼い頃") loadGridInto("gridChild", "gridErrorChild", ["幼い頃"]);
   if (category === "入部してから" || category === "代表写真") loadGridInto("gridJoin", "gridErrorJoin", ["入部してから", "代表写真"]);
   if (category === "ベストメモリーの試合") loadGridInto("bestGrid", null, ["ベストメモリーの試合"]);
+  if (category === "代表写真") { const sel = $("categoryJoin"); if (sel) sel.value = "入部してから"; }
 }
 
 function wireSelCount(inputId, outId, btnId) {
@@ -597,7 +597,8 @@ async function loadGridInto(gridId, errId, cats) {
     let entry = cmtMap[item.id] || null;
     const noCmt = cats.includes("ベストメモリーの試合");
     if (noCmt) {
-      cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div></div>";
+      cell.classList.add("tile");
+      cell.innerHTML = "<div class='thumb'>" + thumb + "</div>";
     } else {
       cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly maxlength='60' placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集する</button><button type='button' class='miniBtn delBtn'>削除</button></div></div>";
     }
@@ -779,10 +780,7 @@ async function loadBestInfo() {
   if (!currentPlayerId) return;
   const { data } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
   if (!data) return;
-  $("b_best_date").value = data.best_date || "";
-  $("b_best_match").value = data.best_match || "";
-  $("b_best_scene").value = data.best_scene || "";
-  $("b_best_reason").value = data.best_reason || "";
+  $("b_best_memory").value = data.best_reason || data.best_scene || "";
 }
 
 $("bestSaveBtn").addEventListener("click", async () => {
@@ -790,8 +788,7 @@ $("bestSaveBtn").addEventListener("click", async () => {
   $("bestOk").textContent = ""; $("bestError").textContent = "";
   const row = {
     player_id: currentPlayerId,
-    best_date: $("b_best_date").value, best_match: $("b_best_match").value,
-    best_scene: $("b_best_scene").value, best_reason: $("b_best_reason").value,
+    best_reason: $("b_best_memory").value,
     updated_at: new Date().toISOString()
   };
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
@@ -854,9 +851,9 @@ async function loadFrames() {
   const infoCount = info ? [info.name_origin, info.join_episode, info.song1_title].filter(filled).length : 0;
   const infoRatio = infoCount / 3;
   const infoDone = infoCount === 3;
-  const bestInfoCount = info ? [info.best_date, info.best_match, info.best_scene, info.best_reason].filter(filled).length : 0;
-  const bestInfoRatio = bestInfoCount / 4;
-  const bestInfoDone = bestInfoCount === 4;
+  const bestInfoCount = info && ((info.best_reason || "").trim() || (info.best_scene || "").trim()) ? 1 : 0;
+  const bestInfoRatio = bestInfoCount;
+  const bestInfoDone = bestInfoCount === 1;
 
   const childUp = cap(childItems.length, TARGETS.child);
   const childCmt = childItems.length ? cmtCount(childItems) / childItems.length : 0;

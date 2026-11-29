@@ -215,7 +215,7 @@
     <div id="panel-best" class="hidden">
       <div class="card" id="uploadCardBest">
         <h2>ベストメモリーの素材をアップする</h2>
-        <p class="note">一番の思い出の試合の動画・写真です。写真と動画を組み合わせて、何枚でもアップできます。枚数が多い場合は、全てを採用できないことがあります。動画は1本2GBまでです。大きすぎる動画はご相談ください。</p>
+        <p class="note">一番の思い出の試合の動画・写真です。目安は、写真5枚以上、または動画1つ以上です。写真と動画の組み合わせでも大丈夫です。枚数が多い場合は、全てを採用できないことがあります。動画は1本2GBまでです。大きすぎる動画はご相談ください。</p>
         <button type="button" class="pickBtn" id="pickBest">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputBest" multiple>
         <div class="note" id="selBest"></div>
@@ -362,7 +362,7 @@ function setCurrentPlayer(p) {
 $("submitBtn").addEventListener("click", async () => {
   if (submitted) return;
   $("submitError").textContent = "";
-  const { data: items, error: e1 } = await sb.from("media_items").select("id, category, is_representative").eq("player_id", currentPlayerId);
+  const { data: items, error: e1 } = await sb.from("media_items").select("id, category, kind, is_representative").eq("player_id", currentPlayerId);
   if (e1) { $("submitError").textContent = "確認できませんでした：" + e1.message; return; }
   const ids = (items || []).map(i => i.id);
   const commented = new Set();
@@ -374,13 +374,16 @@ $("submitBtn").addEventListener("click", async () => {
   const child = (items || []).filter(i => i.category === "幼い頃");
   const join = (items || []).filter(i => i.category === "入部してから");
   const repN = (items || []).filter(i => i.is_representative).length;
-  if (child.length < TARGETS.child) problems.push("入部までの写真の枚数が足りません（いま" + child.length + "枚、目安" + TARGETS.child + "枚）");
-  if (join.length < TARGETS.join) problems.push("野球部での写真の枚数が足りません（いま" + join.length + "枚、目安" + TARGETS.join + "枚）");
+  if (child.length < TARGETS.child) problems.push("入部までの写真・動画の枚数が足りません（いま" + child.length + "枚、目安" + TARGETS.child + "枚）");
+  if (join.length < TARGETS.join) problems.push("野球部での写真・動画の枚数が足りません（いま" + join.length + "枚、目安" + TARGETS.join + "枚）");
   if (!repN) problems.push("代表写真がまだ選ばれていません");
+  const bestP = (items || []).filter(i => i.category === "ベストメモリーの試合" && i.kind !== "video").length;
+  const bestV = (items || []).filter(i => i.category === "ベストメモリーの試合" && i.kind === "video").length;
+  if (!(bestP >= 5 || bestV >= 1)) problems.push("ベストメモリーの素材が足りません（目安：写真5枚以上、または動画1つ以上）");
   const { data: info } = await sb.from("player_info").select("name_origin, join_episode, song1_title, song2").eq("player_id", currentPlayerId).maybeSingle();
   const infoMissing = !info || !(info.name_origin || "").trim() || !(info.join_episode || "").trim() || !(info.song1_title || "").trim() || !(info.song2 || "").trim();
   if (infoMissing) problems.push("基本情報に入力されていない項目があります");
-  const groups = [["入部までの写真", ["幼い頃"]], ["野球部での写真", ["入部してから", "代表写真"]]];
+  const groups = [["入部までの写真・動画", ["幼い頃"]], ["野球部での写真・動画", ["入部してから", "代表写真"]]];
   for (const [label, cats] of groups) {
     const miss = (items || []).filter(i => cats.includes(i.category) && !commented.has(i.id)).length;
     if (miss) problems.push("コメントが入力されていない写真が「" + label + "」に" + miss + "件あります");
@@ -814,7 +817,9 @@ async function loadFrames() {
   const childCmt = childItems.length ? cmtCount(childItems) / childItems.length : 0;
   const joinUp = cap(joinItems.length, TARGETS.join);
   const joinCmt = joinGridItems.length ? cmtCount(joinGridItems) / joinGridItems.length : 0;
-  const bestUp = bestItems.length ? 1 : 0;
+  const bestPhotos = bestItems.filter(i => i.kind !== "video").length;
+  const bestVideos = bestItems.filter(i => i.kind === "video").length;
+  const bestUp = Math.min((bestPhotos + 5 * bestVideos) / 5, 1);
 
   const framesData = [
     { ratio: infoRatio },
@@ -832,7 +837,7 @@ async function loadFrames() {
   f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : (infoCount > 0 ? "入力途中" : "まだです"), infoDone, infoRatio, () => gotoTab("info")));
   wrap.appendChild(f1.frame);
 
-  const f2 = makeFrame("入部までの写真 <span class='fnote'>10枚<span class='fred'>以上</span></span>", framesData[1].ratio >= 1);
+  const f2 = makeFrame("入部までの写真・動画 <span class='fnote'>10枚<span class='fred'>以上</span></span>", framesData[1].ratio >= 1);
   f2.steps.appendChild(makeStep("素材アップ", childItems.length + "/" + TARGETS.child, childUp >= 1, childUp, () => gotoTab("child", "uploadCardChild")));
   const ch2 = document.createElement("span"); ch2.className = "fchev"; ch2.textContent = "＞";
   f2.steps.appendChild(ch2);
@@ -842,15 +847,15 @@ async function loadFrames() {
   const chip = document.createElement("span");
   chip.className = "repchip" + (rep >= TARGETS.rep ? " done" : "");
   chip.textContent = rep >= TARGETS.rep ? "代表写真 済" : "代表写真 まだです";
-  const f3 = makeFrame("野球部での写真 <span class='fnote'>5枚<span class='fred'>以上</span></span>", framesData[2].ratio >= 1, chip);
+  const f3 = makeFrame("野球部での写真・動画 <span class='fnote'>5枚<span class='fred'>以上</span></span>", framesData[2].ratio >= 1, chip);
   f3.steps.appendChild(makeStep("素材アップ", joinGridItems.length + "/" + TARGETS.join, joinUp >= 1, joinUp, () => gotoTab("join", "uploadCardJoin")));
   const ch3 = document.createElement("span"); ch3.className = "fchev"; ch3.textContent = "＞";
   f3.steps.appendChild(ch3);
   f3.steps.appendChild(makeStep("説明を書く", joinGridItems.length === 0 ? "まだです" : cmtCount(joinGridItems) + "/" + joinGridItems.length, joinGridItems.length > 0 && cmtCount(joinGridItems) >= joinGridItems.length, joinCmt, () => gotoTab("join", "gridCardJoin")));
   wrap.appendChild(f3.frame);
 
-  const f4 = makeFrame("ベストメモリー", framesData[3].ratio >= 1);
-  f4.steps.appendChild(makeStep("素材アップ", bestItems.length + "件", bestItems.length > 0, bestUp, () => gotoTab("best", "uploadCardBest")));
+  const f4 = makeFrame("ベストメモリー <span class='fnote'>写真5枚<span class='fred'>以上</span>または動画1つ<span class='fred'>以上</span></span>", framesData[3].ratio >= 1);
+  f4.steps.appendChild(makeStep("素材アップ", bestItems.length + "件", bestUp >= 1, bestUp, () => gotoTab("best", "uploadCardBest")));
   const ch4 = document.createElement("span"); ch4.className = "fchev"; ch4.textContent = "＞";
   f4.steps.appendChild(ch4);
   f4.steps.appendChild(makeStep("入力する", bestInfoDone ? "入力済み" : (bestInfoCount > 0 ? "入力途中" : "まだです"), bestInfoDone, bestInfoRatio, () => gotoTab("best", "bestInfoCard")));

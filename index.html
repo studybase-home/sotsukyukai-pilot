@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>卒球会ムービー素材アップロード（テスト：和泉虎太郎）</title>
+<title>卒球会ムービー素材アップロード</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
 <style>
@@ -61,7 +61,8 @@
 
 <div id="appView" class="hidden">
   <header>
-    <div class="title">和泉 虎太郎 さんのページ（テスト）</div>
+    <div class="title" id="playerTitle">読み込み中…</div>
+    <select id="playerSwitch" class="hidden" style="width:auto;font-size:14px;padding:6px;border-radius:8px;"></select>
     <button id="logoutBtn">ログアウト</button>
   </header>
   <main>
@@ -138,7 +139,8 @@
 <script>
 const SUPABASE_URL = "https://uvzqkujvaswmmyyxmgss.supabase.co";
 const SUPABASE_KEY = "sb_publishable_udW-NLRggUN6S0Ar5lTsUg_1CxHgeMD";
-const PLAYER_ID = "11111111-1111-1111-1111-111111111111";
+let currentPlayerId = null;
+let initDoneFor = null;
 const EMAIL_DOMAIN = "@sotsukyu.example.com";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -151,13 +153,49 @@ async function refreshSession() {
   if (data.session) {
     $("loginView").classList.add("hidden");
     $("appView").classList.remove("hidden");
-    loadGrid();
-    loadInfo();
+    if (initDoneFor !== data.session.user.id) {
+      initDoneFor = data.session.user.id;
+      initApp();
+    }
   } else {
+    initDoneFor = null;
+    currentPlayerId = null;
     $("loginView").classList.remove("hidden");
     $("appView").classList.add("hidden");
   }
 }
+
+async function initApp() {
+  const { data: players, error } = await sb.from("players").select("*").order("id", { ascending: true });
+  const sw = $("playerSwitch");
+  sw.innerHTML = "";
+  if (error || !players || !players.length) {
+    $("playerTitle").textContent = "表示できるページがありません";
+    return;
+  }
+  for (const p of players) {
+    const opt = document.createElement("option");
+    opt.value = p.id; opt.textContent = p.display_name;
+    sw.appendChild(opt);
+  }
+  if (players.length > 1) sw.classList.remove("hidden"); else sw.classList.add("hidden");
+  setCurrentPlayer(players[0]);
+}
+
+function setCurrentPlayer(p) {
+  currentPlayerId = p.id;
+  $("playerTitle").textContent = p.display_name + " さんのページ";
+  $("playerSwitch").value = p.id;
+  $("detail").style.display = "none";
+  loadGrid();
+  loadInfo();
+}
+
+$("playerSwitch").addEventListener("change", async () => {
+  const { data: players } = await sb.from("players").select("*").order("id", { ascending: true });
+  const p = (players || []).find(x => x.id === $("playerSwitch").value);
+  if (p) setCurrentPlayer(p);
+});
 sb.auth.onAuthStateChange(() => refreshSession());
 
 $("loginBtn").addEventListener("click", async () => {
@@ -196,13 +234,13 @@ $("uploadBtn").addEventListener("click", async () => {
   for (const file of files) {
     try {
       const ext = (file.name.split(".").pop() || "bin").toLowerCase();
-      const path = PLAYER_ID + "/" + crypto.randomUUID() + "." + ext;
+      const path = currentPlayerId + "/" + crypto.randomUUID() + "." + ext;
       const up = await sb.storage.from("media").upload(path, file, { contentType: file.type || undefined, upsert: false });
       if (up.error) throw up.error;
       const kind = file.type.startsWith("video/") ? "video" : "photo";
       const taken = await takenAtOf(file);
       const ins = await sb.from("media_items").insert({
-        player_id: PLAYER_ID, storage_path: path, kind: kind,
+        player_id: currentPlayerId, storage_path: path, kind: kind,
         category: category, taken_at: taken,
         is_representative: category === "代表写真"
       });
@@ -224,7 +262,7 @@ async function loadGrid() {
   const grid = $("grid");
   grid.innerHTML = ""; $("gridError").textContent = "";
   const { data: items, error } = await sb.from("media_items")
-    .select("*").eq("player_id", PLAYER_ID)
+    .select("*").eq("player_id", currentPlayerId)
     .order("taken_at", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true });
   if (error) { $("gridError").textContent = "一覧の読み込みに失敗しました：" + error.message; return; }
@@ -299,7 +337,7 @@ $("deleteBtn").addEventListener("click", async () => {
 });
 
 async function loadInfo() {
-  const { data } = await sb.from("player_info").select("*").eq("player_id", PLAYER_ID).maybeSingle();
+  const { data } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
   if (!data) return;
   $("f_name_origin").value = data.name_origin || "";
   $("f_join_episode").value = data.join_episode || "";
@@ -315,7 +353,7 @@ async function loadInfo() {
 $("infoSaveBtn").addEventListener("click", async () => {
   $("infoOk").textContent = ""; $("infoError").textContent = "";
   const row = {
-    player_id: PLAYER_ID,
+    player_id: currentPlayerId,
     name_origin: $("f_name_origin").value, join_episode: $("f_join_episode").value,
     song1_title: $("f_song1_title").value, song1_artist: $("f_song1_artist").value,
     song2: $("f_song2").value, best_date: $("f_best_date").value,

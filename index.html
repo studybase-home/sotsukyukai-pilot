@@ -49,12 +49,15 @@
   .tabs button.active { background: var(--navy); color: #fff; box-shadow: inset 0 -3px 0 var(--red); }
   .bar { height: 14px; background: #e9e2cf; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
   .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; transition: width .4s; }
-  .prow { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #eee3c8; font-size: 14px; }
+  .prow { padding: 7px 0; border-bottom: 1px dashed #eee3c8; font-size: 14px; }
+  .prow-top { display: flex; align-items: center; gap: 8px; }
+  .mini { height: 6px; background: #eee3c8; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .mini > div { height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; }
   .prow:last-child { border-bottom: none; }
   .prow .mark { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #e9e2cf; color: #fff; text-align: center; line-height: 22px; font-size: 13px; font-weight: 800; }
   .prow .mark.done { background: var(--gold); color: var(--navy); }
   .prow .plabel { flex: 1; }
-  .prow .pcount { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .prow .pcount { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .grid .cell { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #dde1e8; }
   .grid .cell img, .grid .cell video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -101,10 +104,9 @@
       <p class="note">卒球会ムービーを作るための素材集めのページです。下の3つのタブから、次のことをお願いします。</p>
       <ul class="goals">
         <li>代表写真（ユニフォーム姿のかっこいい写真）…1枚</li>
-        <li>幼い頃の写真…5〜10枚</li>
-        <li>入部してからの写真…5〜10枚</li>
+        <li>幼い頃の写真・動画…5枚以上</li>
+        <li>入部してからの写真・動画…5枚以上</li>
         <li>ベストメモリーの試合…動画1本と写真3〜5枚</li>
-        <li>監督・コーチとの写真…3〜5枚</li>
       </ul>
       <p class="note">できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。アップした写真・動画には、「説明を書く」タブから思い出を書いてください。</p>
     </div>
@@ -120,8 +122,8 @@
     <div class="tabs">
       <button type="button" data-tab="info" class="active">基本情報</button>
       <button type="button" data-tab="upload">アップする</button>
-      <button type="button" data-tab="best">ベストメモリー</button>
       <button type="button" data-tab="comments">説明を書く</button>
+      <button type="button" data-tab="best">ベストメモリー</button>
     </div>
 
     <div id="panel-info">
@@ -149,10 +151,9 @@
         <p class="note">種類を選んでから、写真・動画を選んでください。</p>
         <label for="category">種類</label>
         <select id="category">
-          <option value="幼い頃">幼い頃</option>
-          <option value="入部してから">入部してから</option>
+          <option value="幼い頃">幼い頃の写真・動画</option>
+          <option value="入部してから">入部してからの写真・動画</option>
           <option value="ベストメモリーの試合">ベストメモリーの試合</option>
-          <option value="監督・コーチとの写真">監督・コーチとの写真</option>
           <option value="代表写真">代表写真（ユニフォーム姿）</option>
         </select>
         <label for="fileInput">写真・動画を選ぶ</label>
@@ -173,7 +174,7 @@
         <label for="b_best_date">ベストメモリーの日付</label>
         <input type="text" id="b_best_date" placeholder="例：2026年9月20日">
         <label for="b_best_match">大会名・試合</label>
-        <input type="text" id="b_best_match" placeholder="例：ジャビットカップ決勝">
+        <input type="text" id="b_best_match" placeholder="例：秋季大会千代田区決勝">
         <label for="b_best_scene">どんな場面でしたか</label>
         <textarea id="b_best_scene"></textarea>
         <label for="b_best_reason">それがベストメモリーの理由</label>
@@ -225,7 +226,7 @@ const PLAYER_LABELS = {
   "22222222-2222-2222-2222-222222222204": "#6 KEI",
   "22222222-2222-2222-2222-222222222205": "#10 TETSUHIRO"
 };
-const TARGETS = { rep: 1, child: 5, join: 5, best: 4, coach: 3 };
+const TARGETS = { rep: 1, child: 5, join: 5, best: 4 };
 let currentPlayerId = null;
 let initDoneFor = null;
 let playersCache = [];
@@ -552,29 +553,27 @@ async function loadProgress() {
   const join = count("入部してから");
   const bestItems = list.filter(i => i.category === "ベストメモリーの試合");
   const bestVideos = bestItems.filter(i => i.kind === "video").length;
-  const coach = count("監督・コーチとの写真");
   const infoDone = !!(info && filled(info.name_origin) && filled(info.join_episode) && filled(info.song1_title));
   const bestInfoDone = !!(info && filled(info.best_match) && filled(info.best_scene));
   const cmtDone = list.length > 0 && commented.size >= list.length;
   const rows = [
-    { label: "基本情報", done: infoDone, count: infoDone ? "入力済み" : "まだです" },
-    { label: "代表写真", done: rep >= TARGETS.rep, count: rep + " / " + TARGETS.rep + "枚" },
-    { label: "幼い頃の写真", done: child >= TARGETS.child, count: child + " / " + TARGETS.child + "枚" },
-    { label: "入部してからの写真", done: join >= TARGETS.join, count: join + " / " + TARGETS.join + "枚" },
-    { label: "ベストメモリーの素材", done: bestItems.length >= TARGETS.best, count: "動画" + bestVideos + "本・写真" + (bestItems.length - bestVideos) + "枚" },
-    { label: "ベストメモリーの入力", done: bestInfoDone, count: bestInfoDone ? "入力済み" : "まだです" },
-    { label: "監督・コーチとの写真", done: coach >= TARGETS.coach, count: coach + " / " + TARGETS.coach + "枚" },
-    { label: "写真・動画の説明", done: cmtDone, count: list.length === 0 ? "まだです" : commented.size + " / " + list.length + "件" }
+    { label: "基本情報", done: infoDone, ratio: infoDone ? 1 : 0, count: infoDone ? "入力済み" : "まだです" },
+    { label: "代表写真", done: rep >= TARGETS.rep, ratio: Math.min(rep / TARGETS.rep, 1), count: rep + "枚（目安" + TARGETS.rep + "枚）" },
+    { label: "幼い頃の写真・動画", done: child >= TARGETS.child, ratio: Math.min(child / TARGETS.child, 1), count: child + "枚（目安" + TARGETS.child + "枚以上）" },
+    { label: "入部してからの写真・動画", done: join >= TARGETS.join, ratio: Math.min(join / TARGETS.join, 1), count: join + "枚（目安" + TARGETS.join + "枚以上）" },
+    { label: "ベストメモリーの素材", done: bestItems.length >= TARGETS.best, ratio: Math.min(bestItems.length / TARGETS.best, 1), count: "動画" + bestVideos + "本・写真" + (bestItems.length - bestVideos) + "枚" },
+    { label: "ベストメモリーの入力", done: bestInfoDone, ratio: bestInfoDone ? 1 : 0, count: bestInfoDone ? "入力済み" : "まだです" },
+    { label: "写真・動画の説明", done: cmtDone, ratio: list.length ? Math.min(commented.size / list.length, 1) : 0, count: list.length === 0 ? "まだです" : commented.size + " / " + list.length + "件" }
   ];
   const doneCount = rows.filter(r => r.done).length;
-  const pct = Math.round(doneCount / rows.length * 100);
+  const pct = Math.round(rows.reduce((a, r) => a + r.ratio, 0) / rows.length * 100);
   $("progressFill").style.width = pct + "%";
   $("progressPct").textContent = "全体の進捗 " + pct + "%（" + doneCount + " / " + rows.length + " 項目）";
   wrap.innerHTML = "";
   for (const r of rows) {
     const div = document.createElement("div");
     div.className = "prow";
-    div.innerHTML = "<span class='mark" + (r.done ? " done" : "") + "'>" + (r.done ? "✓" : "") + "</span><span class='plabel'></span><span class='pcount'></span>";
+    div.innerHTML = "<div class='prow-top'><span class='mark" + (r.done ? " done" : "") + "'>" + (r.done ? "✓" : "") + "</span><span class='plabel'></span><span class='pcount'></span></div><div class='mini'><div style='width:" + Math.round(r.ratio * 100) + "%'></div></div>";
     div.querySelector(".plabel").textContent = r.label;
     div.querySelector(".pcount").textContent = r.count;
     wrap.appendChild(div);

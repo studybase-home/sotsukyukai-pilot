@@ -31,7 +31,7 @@
   .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(23,38,74,.08); }
   .card h2 { font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; font-size: 17px; font-weight: 900; margin: 0 0 10px; color: var(--navy); border-left: 5px solid var(--red); padding-left: 10px; line-height: 1.35; }
   .card p.note { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 6px 0; }
-  .card ul.goals { font-size: 14px; line-height: 1.9; margin: 8px 0 4px; padding-left: 20px; }
+  .card p.note a { color: var(--red-dark); font-weight: 700; }
   label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; color: #2c3852; }
   input[type=text], input[type=password], input[type=date], select, textarea {
     width: 100%; font-size: 16px; padding: 11px; border: 1px solid #c8ccd2; border-radius: 12px; background: #fff; color: var(--ink); font-family: inherit;
@@ -49,22 +49,20 @@
   .tabs button.active { background: var(--navy); color: #fff; box-shadow: inset 0 -3px 0 var(--red); }
   .bar { height: 14px; background: #e9e2cf; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
   .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; transition: width .4s; }
-  .prow { padding: 7px 0; border-bottom: 1px dashed #eee3c8; font-size: 14px; }
-  .prow-top { display: flex; align-items: center; gap: 8px; }
-  .mini { height: 6px; background: #eee3c8; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .mini { height: 6px; background: #eee3c8; border-radius: 999px; overflow: hidden; margin-top: 8px; }
   .mini > div { height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; }
-  .prow:last-child { border-bottom: none; }
   .mark { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #e9e2cf; color: #fff; text-align: center; line-height: 22px; font-size: 13px; font-weight: 800; }
   .mark.done { background: var(--gold); color: var(--navy); }
-  .step { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: #fffdf6; cursor: pointer; margin: 2px 0; }
-  .step-top { display: flex; align-items: center; gap: 8px; }
-  .step .sname { flex: 1; font-weight: 800; color: var(--navy); font-size: 15px; }
-  .step .scount { color: var(--muted); font-size: 12px; white-space: nowrap; }
-  .step .ssub { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.6; }
-  .chev { text-align: center; color: var(--gold); font-weight: 900; font-size: 15px; line-height: 1; padding: 2px 0; }
-  .chev span { display: inline-block; transform: rotate(90deg); }
-  .prow .plabel { flex: 1; }
-  .prow .pcount { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .frame { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: #fffdf6; margin-top: 10px; }
+  .frame .ftitle { display: flex; align-items: center; gap: 8px; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; font-weight: 900; color: var(--navy); font-size: 15px; }
+  .frame .ftitle .fname { flex: 1; }
+  .frame .fsteps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .fstep { flex: 1 1 auto; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: var(--navy); cursor: pointer; text-align: center; white-space: nowrap; font-family: inherit; }
+  .fstep .cnt { color: var(--muted); }
+  .fstep.done { border-color: var(--gold); background: #fdf6e0; }
+  .fchev { color: var(--gold); font-weight: 900; font-size: 14px; }
+  .repchip { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #e9e2cf; color: var(--muted); white-space: nowrap; }
+  .repchip.done { background: var(--gold); color: var(--navy); }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .grid .cell { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #dde1e8; }
   .grid .cell img, .grid .cell video { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -107,17 +105,18 @@
   </header>
   <main>
     <div class="card">
-      <h2>やること</h2>
-      <div class="bar"><div id="flowFill"></div></div>
-      <p class="note" id="flowPct">全体の進捗 読み込み中…</p>
-      <div id="flowSteps"></div>
-      <p class="note">※ 数字は目安（最低ライン）です。目安より多くアップしても大丈夫です。できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。各ステップをタップすると、その画面に移動します。</p>
+      <h2>お願い</h2>
+      <p class="note">このサイトでは、卒球会ムービーのための素材を集めます。参考までに、去年の卒球会ムービーは<a href="https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NRFSQ7ntIK/view?usp=sharing" target="_blank" rel="noopener">こちらから</a>見られます。</p>
+      <div class="bar"><div id="frameFill"></div></div>
+      <p class="note" id="framePct">全体の進捗 読み込み中…</p>
+      <div id="frames"></div>
+      <p class="note">※ 数字は目安です。目安より多くアップしても大丈夫です。</p>
     </div>
 
     <div class="tabs">
       <button type="button" data-tab="info" class="active">基本情報</button>
-      <button type="button" data-tab="upload">アップする</button>
-      <button type="button" data-tab="comments">説明を書く</button>
+      <button type="button" data-tab="child">入部まで</button>
+      <button type="button" data-tab="join">野球部</button>
       <button type="button" data-tab="best">ベストメモリー</button>
     </div>
 
@@ -140,32 +139,60 @@
       </div>
     </div>
 
-    <div id="panel-upload" class="hidden">
-      <div class="card">
-        <h2>写真・動画をアップする</h2>
-        <p class="note">種類を選んでから、写真・動画を選んでください。</p>
-        <label for="category">種類</label>
-        <select id="category">
-          <option value="幼い頃">幼い頃の写真・動画</option>
+    <div id="panel-child" class="hidden">
+      <div class="card" id="uploadCardChild">
+        <h2>入部までの写真・動画をアップする</h2>
+        <p class="note">生まれた頃から、野球を始める頃までの写真・動画です。目安は、写真・動画あわせて10枚以上です。できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。</p>
+        <label for="fileInputChild">写真・動画を選ぶ</label>
+        <input type="file" id="fileInputChild" accept="image/*,video/*" multiple>
+        <button class="primary" id="uploadBtnChild">アップロード</button>
+        <div class="ok" id="uploadOkChild"></div>
+        <div class="error" id="uploadErrorChild"></div>
+      </div>
+      <div class="card" id="gridCardChild">
+        <h2>説明を書く</h2>
+        <p class="note">タップすると大きく表示され、その写真・動画への説明（思い出）を書けます。その頃の様子や、本人の人柄が伝わるエピソードもぜひ書いてください。</p>
+        <div class="grid" id="gridChild"></div>
+        <div class="error" id="gridErrorChild"></div>
+      </div>
+    </div>
+
+    <div id="panel-join" class="hidden">
+      <div class="card" id="uploadCardJoin">
+        <h2>野球部での写真・動画をアップする</h2>
+        <p class="note">入部してからの写真・動画です。目安は、写真・動画あわせて5枚以上です。代表写真（ユニフォーム姿の決め写真1枚）も、種類を選んでここからアップしてください。できるだけ横向きで、元の画質のままアップしてください。</p>
+        <label for="categoryJoin">種類</label>
+        <select id="categoryJoin">
           <option value="入部してから">入部してからの写真・動画</option>
-          <option value="ベストメモリーの試合">ベストメモリーの試合</option>
           <option value="代表写真">代表写真（ユニフォーム姿）</option>
         </select>
-        <label for="fileInput">写真・動画を選ぶ</label>
-        <input type="file" id="fileInput" accept="image/*,video/*" multiple>
-        <button class="primary" id="uploadBtn">アップロード</button>
-        <div class="ok" id="uploadOk"></div>
-        <div class="error" id="uploadError"></div>
+        <label for="fileInputJoin">写真・動画を選ぶ</label>
+        <input type="file" id="fileInputJoin" accept="image/*,video/*" multiple>
+        <button class="primary" id="uploadBtnJoin">アップロード</button>
+        <div class="ok" id="uploadOkJoin"></div>
+        <div class="error" id="uploadErrorJoin"></div>
       </div>
-
+      <div class="card" id="gridCardJoin">
+        <h2>説明を書く</h2>
+        <p class="note">タップすると大きく表示され、その写真・動画への説明（思い出）を書けます。その頃の様子や、本人の人柄が伝わるエピソードもぜひ書いてください。</p>
+        <div class="grid" id="gridJoin"></div>
+        <div class="error" id="gridErrorJoin"></div>
+      </div>
     </div>
 
     <div id="panel-best" class="hidden">
-      <div class="card">
-        <h2>ベストメモリーについて</h2>
-        <p class="note">一番の思い出の試合について教えてください。その試合の動画・写真は「アップする」タブで、種類を「ベストメモリーの試合」にしてアップしてください。</p>
+      <div class="card" id="uploadCardBest">
+        <h2>ベストメモリーの素材をアップする</h2>
+        <p class="note">一番の思い出の試合の動画・写真です。写真と動画を組み合わせて、何枚でもアップできます。</p>
+        <label for="fileInputBest">写真・動画を選ぶ</label>
+        <input type="file" id="fileInputBest" accept="image/*,video/*" multiple>
+        <button class="primary" id="uploadBtnBest">アップロード</button>
+        <div class="ok" id="uploadOkBest"></div>
+        <div class="error" id="uploadErrorBest"></div>
+      </div>
+      <div class="card" id="bestInfoCard">
+        <h2>ベストメモリーについて入力する</h2>
         <div class="grid" id="bestGrid"></div>
-        <button class="sub" id="bestUploadJump" type="button">ベストメモリーの動画・写真をアップする</button>
         <label for="b_best_date">ベストメモリーの日付</label>
         <input type="text" id="b_best_date" placeholder="例：2026年9月20日">
         <label for="b_best_match">大会名・試合</label>
@@ -177,15 +204,6 @@
         <button class="primary" id="bestSaveBtn">ベストメモリーを保存</button>
         <div class="ok" id="bestOk"></div>
         <div class="error" id="bestError"></div>
-      </div>
-    </div>
-
-    <div id="panel-comments" class="hidden">
-      <div class="card">
-        <h2>アップ済みの写真・動画の説明を書く</h2>
-        <p class="note">タップすると大きく表示され、その写真・動画への説明（思い出）を書けます。その頃の様子や、本人の人柄が伝わるエピソードもぜひ書いてください。</p>
-        <div class="grid" id="grid"></div>
-        <div class="error" id="gridError"></div>
       </div>
     </div>
   </main>
@@ -221,7 +239,8 @@ const PLAYER_LABELS = {
   "22222222-2222-2222-2222-222222222204": "#6 KEI",
   "22222222-2222-2222-2222-222222222205": "#10 TETSUHIRO"
 };
-const TARGETS = { rep: 1, child: 5, join: 5, best: 4 };
+const TARGETS = { rep: 1, child: 10, join: 5 };
+const LAST_YEAR_URL = "https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NRFSQ7ntIK/view?usp=sharing";
 let currentPlayerId = null;
 let initDoneFor = null;
 let playersCache = [];
@@ -276,8 +295,7 @@ function setCurrentPlayer(p) {
   $("detail").style.display = "none";
   loadInfo();
   loadBestInfo();
-  loadGrid();
-  loadFlow();
+  loadFrames();
 }
 
 $("playerSwitch").addEventListener("change", () => {
@@ -312,14 +330,27 @@ function showTab(name) {
     btn.classList.toggle("active", btn.dataset.tab === name);
   }
   $("panel-info").classList.toggle("hidden", name !== "info");
-  $("panel-upload").classList.toggle("hidden", name !== "upload");
+  $("panel-child").classList.toggle("hidden", name !== "child");
+  $("panel-join").classList.toggle("hidden", name !== "join");
   $("panel-best").classList.toggle("hidden", name !== "best");
-  $("panel-comments").classList.toggle("hidden", name !== "comments");
-  if (name === "comments") loadGrid();
-  if (name === "best") { loadBestInfo(); loadBestGrid(); }
+  if (name === "child") loadGridInto("gridChild", "gridErrorChild", ["幼い頃"]);
+  if (name === "join") loadGridInto("gridJoin", "gridErrorJoin", ["入部してから", "代表写真"]);
+  if (name === "best") { loadBestInfo(); loadGridInto("bestGrid", null, ["ベストメモリーの試合"]); }
 }
 for (const btn of document.querySelectorAll(".tabs button")) {
   btn.addEventListener("click", () => showTab(btn.dataset.tab));
+}
+
+function gotoTab(name, cardId) {
+  showTab(name);
+  if (cardId) {
+    setTimeout(() => {
+      const el = $(cardId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 async function takenAtOf(file) {
@@ -334,12 +365,11 @@ async function takenAtOf(file) {
   return null;
 }
 
-$("uploadBtn").addEventListener("click", async () => {
-  const files = Array.from($("fileInput").files || []);
-  $("uploadOk").textContent = ""; $("uploadError").textContent = "";
-  if (!files.length) { $("uploadError").textContent = "写真・動画を選んでください。"; return; }
-  const category = $("category").value;
-  $("uploadBtn").disabled = true;
+async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
+  const files = Array.from($(inputId).files || []);
+  $(okId).textContent = ""; $(errId).textContent = "";
+  if (!files.length) { $(errId).textContent = "写真・動画を選んでください。"; return; }
+  $(btnId).disabled = true;
   let done = 0, failed = [];
   for (const file of files) {
     try {
@@ -356,33 +386,38 @@ $("uploadBtn").addEventListener("click", async () => {
       });
       if (ins.error) throw ins.error;
       done++;
-      $("uploadOk").textContent = "アップロード中… " + done + " / " + files.length;
+      $(okId).textContent = "アップロード中… " + done + " / " + files.length;
     } catch (e) {
       failed.push(file.name + "（" + (e.message || e) + "）");
     }
   }
-  $("uploadBtn").disabled = false;
-  $("fileInput").value = "";
-  if (done) {
-    $("uploadOk").textContent = category === "ベストメモリーの試合"
-      ? done + "件アップしました。「ベストメモリー」タブで、その試合についても入力してください。"
-      : done + "件アップしました。「説明を書く」タブから、それぞれの思い出を書いてください。";
-  }
-  if (failed.length) $("uploadError").textContent = "アップできなかったものがあります：\n" + failed.join("\n");
-  loadFlow();
-  loadGrid();
-  loadBestGrid();
-});
+  $(btnId).disabled = false;
+  $(inputId).value = "";
+  if (done) $(okId).textContent = done + "件アップしました。" + doneMessage;
+  if (failed.length) $(errId).textContent = "アップできなかったものがあります：\n" + failed.join("\n");
+  loadFrames();
+  if (category === "幼い頃") loadGridInto("gridChild", "gridErrorChild", ["幼い頃"]);
+  if (category === "入部してから" || category === "代表写真") loadGridInto("gridJoin", "gridErrorJoin", ["入部してから", "代表写真"]);
+  if (category === "ベストメモリーの試合") loadGridInto("bestGrid", null, ["ベストメモリーの試合"]);
+}
 
-async function loadGrid() {
+$("uploadBtnChild").addEventListener("click", () =>
+  doUpload("fileInputChild", "uploadBtnChild", "uploadOkChild", "uploadErrorChild", "幼い頃", "下の「説明を書く」から、それぞれの思い出を書いてください。"));
+$("uploadBtnJoin").addEventListener("click", () =>
+  doUpload("fileInputJoin", "uploadBtnJoin", "uploadOkJoin", "uploadErrorJoin", $("categoryJoin").value, "下の「説明を書く」から、それぞれの思い出を書いてください。"));
+$("uploadBtnBest").addEventListener("click", () =>
+  doUpload("fileInputBest", "uploadBtnBest", "uploadOkBest", "uploadErrorBest", "ベストメモリーの試合", "あわせて、下の欄にその試合についても入力してください。"));
+
+async function loadGridInto(gridId, errId, cats) {
   if (!currentPlayerId) return;
-  const grid = $("grid");
-  grid.innerHTML = ""; $("gridError").textContent = "";
+  const grid = $(gridId);
+  grid.innerHTML = "";
+  if (errId) $(errId).textContent = "";
   const { data: items, error } = await sb.from("media_items")
-    .select("*").eq("player_id", currentPlayerId)
+    .select("*").eq("player_id", currentPlayerId).in("category", cats)
     .order("taken_at", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true });
-  if (error) { $("gridError").textContent = "一覧の読み込みに失敗しました：" + error.message; return; }
+  if (error) { if (errId) $(errId).textContent = "一覧の読み込みに失敗しました：" + error.message; return; }
   if (!items.length) { grid.innerHTML = "<p class='note'>まだ何もアップされていません。</p>"; return; }
   const { data: cmts } = await sb.from("comments").select("media_id").in("media_id", items.map(i => i.id));
   const withComment = new Set((cmts || []).map(c => c.media_id));
@@ -402,6 +437,12 @@ async function loadGrid() {
     cell.addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
     grid.appendChild(cell);
   }
+}
+
+function reloadAllGrids() {
+  loadGridInto("gridChild", "gridErrorChild", ["幼い頃"]);
+  loadGridInto("gridJoin", "gridErrorJoin", ["入部してから", "代表写真"]);
+  loadGridInto("bestGrid", null, ["ベストメモリーの試合"]);
 }
 
 async function openDetail(item, url) {
@@ -440,8 +481,8 @@ $("commentSaveBtn").addEventListener("click", async () => {
   }
   if (err) { $("commentError").textContent = "保存に失敗しました：" + err.message; return; }
   $("commentOk").textContent = "保存しました。";
-  loadGrid();
-  loadFlow();
+  reloadAllGrids();
+  loadFrames();
 });
 
 $("deleteBtn").addEventListener("click", async () => {
@@ -451,8 +492,8 @@ $("deleteBtn").addEventListener("click", async () => {
   const { error } = await sb.from("media_items").delete().eq("id", currentItem.id);
   if (error) { $("commentError").textContent = "削除に失敗しました：" + error.message; return; }
   $("detail").style.display = "none";
-  loadGrid();
-  loadFlow();
+  reloadAllGrids();
+  loadFrames();
 });
 
 async function loadInfo() {
@@ -477,40 +518,8 @@ $("infoSaveBtn").addEventListener("click", async () => {
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("infoError").textContent = "保存に失敗しました：" + error.message; return; }
   $("infoOk").textContent = "保存しました。";
-  loadFlow();
+  loadFrames();
 });
-
-$("bestUploadJump").addEventListener("click", () => {
-  $("category").value = "ベストメモリーの試合";
-  showTab("upload");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-async function loadBestGrid() {
-  if (!currentPlayerId) return;
-  const grid = $("bestGrid");
-  grid.innerHTML = "";
-  const { data: items } = await sb.from("media_items")
-    .select("*").eq("player_id", currentPlayerId).eq("category", "ベストメモリーの試合")
-    .order("taken_at", { ascending: true, nullsFirst: false })
-    .order("created_at", { ascending: true });
-  if (!items || !items.length) {
-    grid.innerHTML = "<p class='note'>まだベストメモリーの動画・写真はアップされていません。</p>";
-    return;
-  }
-  for (const item of items) {
-    const { data: signed } = await sb.storage.from("media").createSignedUrl(item.storage_path, 3600);
-    const cell = document.createElement("div");
-    cell.className = "cell";
-    if (item.kind === "video") {
-      cell.innerHTML = "<video src='" + (signed ? signed.signedUrl : "") + "' preload='metadata' muted playsinline></video><span class='vmark'>動画</span>";
-    } else {
-      cell.innerHTML = "<img src='" + (signed ? signed.signedUrl : "") + "' alt='' loading='lazy'>";
-    }
-    cell.addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
-    grid.appendChild(cell);
-  }
-}
 
 async function loadBestInfo() {
   if (!currentPlayerId) return;
@@ -533,12 +542,40 @@ $("bestSaveBtn").addEventListener("click", async () => {
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("bestError").textContent = "保存に失敗しました：" + error.message; return; }
   $("bestOk").textContent = "保存しました。";
-  loadFlow();
+  loadFrames();
 });
 
-async function loadFlow() {
+function makeStep(label, countText, done, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "fstep" + (done ? " done" : "");
+  b.innerHTML = label + " <span class='cnt'>（" + countText + "）</span>";
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function makeFrame(title, done, extraChip) {
+  const f = document.createElement("div");
+  f.className = "frame";
+  const t = document.createElement("div");
+  t.className = "ftitle";
+  t.innerHTML = "<span class='mark" + (done ? " done" : "") + "'>" + (done ? "✓" : "") + "</span><span class='fname'></span>";
+  t.querySelector(".fname").textContent = title;
+  if (extraChip) t.appendChild(extraChip);
+  f.appendChild(t);
+  const steps = document.createElement("div");
+  steps.className = "fsteps";
+  f.appendChild(steps);
+  const mini = document.createElement("div");
+  mini.className = "mini";
+  mini.innerHTML = "<div></div>";
+  f.appendChild(mini);
+  return { frame: f, steps: steps, fill: mini.firstChild };
+}
+
+async function loadFrames() {
   if (!currentPlayerId) return;
-  const wrap = $("flowSteps");
+  const wrap = $("frames");
   const { data: items } = await sb.from("media_items").select("id, category, kind, is_representative").eq("player_id", currentPlayerId);
   const list = items || [];
   const ids = list.map(i => i.id);
@@ -549,43 +586,68 @@ async function loadFlow() {
   }
   const { data: info } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
   const filled = (v) => !!(v && String(v).trim());
-  const count = (cat) => list.filter(i => i.category === cat).length;
+  const inCats = (cats) => list.filter(i => cats.includes(i.category));
+  const cmtCount = (arr) => arr.filter(i => commented.has(i.id)).length;
+  const cap = (n, t) => Math.min(n / t, 1);
+
+  const childItems = inCats(["幼い頃"]);
+  const joinItems = inCats(["入部してから"]);
+  const joinGridItems = inCats(["入部してから", "代表写真"]);
+  const bestItems = inCats(["ベストメモリーの試合"]);
   const rep = list.filter(i => i.is_representative || i.category === "代表写真").length;
-  const child = count("幼い頃");
-  const join = count("入部してから");
-  const bestItems = list.filter(i => i.category === "ベストメモリーの試合");
-  const bestVideos = bestItems.filter(i => i.kind === "video").length;
+
   const infoDone = !!(info && filled(info.name_origin) && filled(info.join_episode) && filled(info.song1_title));
   const bestInfoDone = !!(info && filled(info.best_match) && filled(info.best_scene));
-  const cap = (n, t) => Math.min(n / t, 1);
-  const upRatio = (cap(rep, TARGETS.rep) + cap(child, TARGETS.child) + cap(join, TARGETS.join) + cap(bestItems.length, TARGETS.best)) / 4;
-  const cmtRatio = list.length ? Math.min(commented.size / list.length, 1) : 0;
-  const steps = [
-    { tab: "info", name: "基本情報を入力する", done: infoDone, ratio: infoDone ? 1 : 0, count: infoDone ? "入力済み" : "まだです", sub: "名前の由来・入部のきっかけ・希望曲" },
-    { tab: "upload", name: "写真・動画をアップする", done: upRatio >= 1, ratio: upRatio, count: "合計" + list.length + "件", sub: "代表写真 " + rep + "/" + TARGETS.rep + "枚 ・ 幼い頃 " + child + "/" + TARGETS.child + "枚以上 ・ 入部してから " + join + "/" + TARGETS.join + "枚以上 ・ ベストメモリー 動画" + bestVideos + "本・写真" + (bestItems.length - bestVideos) + "枚" },
-    { tab: "comments", name: "説明を書く", done: list.length > 0 && commented.size >= list.length, ratio: cmtRatio, count: list.length === 0 ? "まだです" : commented.size + "/" + list.length + "完了", sub: "アップした写真・動画に思い出を書く" },
-    { tab: "best", name: "ベストメモリーを入力する", done: bestInfoDone, ratio: bestInfoDone ? 1 : 0, count: bestInfoDone ? "入力済み" : "まだです", sub: "一番の思い出の試合について" }
+
+  const childUp = cap(childItems.length, TARGETS.child);
+  const childCmt = childItems.length ? cmtCount(childItems) / childItems.length : 0;
+  const joinUp = cap(joinItems.length, TARGETS.join);
+  const joinCmt = joinGridItems.length ? cmtCount(joinGridItems) / joinGridItems.length : 0;
+  const bestUp = bestItems.length ? 1 : 0;
+
+  const framesData = [
+    { ratio: infoDone ? 1 : 0 },
+    { ratio: (childUp + childCmt) / 2 },
+    { ratio: (joinUp + joinCmt) / 2 },
+    { ratio: (bestUp + (bestInfoDone ? 1 : 0)) / 2 }
   ];
-  const pct = Math.round(steps.reduce((a, r) => a + r.ratio, 0) / steps.length * 100);
-  $("flowFill").style.width = pct + "%";
-  $("flowPct").textContent = "全体の進捗 " + pct + "%";
+  const pct = Math.round(framesData.reduce((a, r) => a + r.ratio, 0) / framesData.length * 100);
+  $("frameFill").style.width = pct + "%";
+  $("framePct").textContent = "全体の進捗 " + pct + "%";
+
   wrap.innerHTML = "";
-  steps.forEach((st, idx) => {
-    if (idx > 0) {
-      const ch = document.createElement("div");
-      ch.className = "chev";
-      ch.innerHTML = "<span>＞</span>";
-      wrap.appendChild(ch);
-    }
-    const div = document.createElement("div");
-    div.className = "step";
-    div.innerHTML = "<div class='step-top'><span class='mark" + (st.done ? " done" : "") + "'>" + (st.done ? "✓" : "") + "</span><span class='sname'></span><span class='scount'></span></div><div class='mini'><div style='width:" + Math.round(st.ratio * 100) + "%'></div></div><div class='ssub'></div>";
-    div.querySelector(".sname").textContent = st.name;
-    div.querySelector(".scount").textContent = "（" + st.count + "）";
-    div.querySelector(".ssub").textContent = st.sub;
-    div.addEventListener("click", () => showTab(st.tab));
-    wrap.appendChild(div);
-  });
+
+  const f1 = makeFrame("基本情報", infoDone);
+  f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : "まだです", infoDone, () => gotoTab("info")));
+  f1.fill.style.width = Math.round(framesData[0].ratio * 100) + "%";
+  wrap.appendChild(f1.frame);
+
+  const f2 = makeFrame("入部までの写真", framesData[1].ratio >= 1);
+  f2.steps.appendChild(makeStep("素材アップ", childItems.length + "/" + TARGETS.child, childUp >= 1, () => gotoTab("child", "uploadCardChild")));
+  const ch2 = document.createElement("span"); ch2.className = "fchev"; ch2.textContent = "＞";
+  f2.steps.appendChild(ch2);
+  f2.steps.appendChild(makeStep("説明を書く", childItems.length === 0 ? "まだです" : cmtCount(childItems) + "/" + childItems.length, childItems.length > 0 && cmtCount(childItems) >= childItems.length, () => gotoTab("child", "gridCardChild")));
+  f2.fill.style.width = Math.round(framesData[1].ratio * 100) + "%";
+  wrap.appendChild(f2.frame);
+
+  const chip = document.createElement("span");
+  chip.className = "repchip" + (rep >= TARGETS.rep ? " done" : "");
+  chip.textContent = rep >= TARGETS.rep ? "代表写真 済" : "代表写真 まだです";
+  const f3 = makeFrame("野球部での写真", framesData[2].ratio >= 1, chip);
+  f3.steps.appendChild(makeStep("素材アップ", joinItems.length + "/" + TARGETS.join, joinUp >= 1, () => gotoTab("join", "uploadCardJoin")));
+  const ch3 = document.createElement("span"); ch3.className = "fchev"; ch3.textContent = "＞";
+  f3.steps.appendChild(ch3);
+  f3.steps.appendChild(makeStep("説明を書く", joinGridItems.length === 0 ? "まだです" : cmtCount(joinGridItems) + "/" + joinGridItems.length, joinGridItems.length > 0 && cmtCount(joinGridItems) >= joinGridItems.length, () => gotoTab("join", "gridCardJoin")));
+  f3.fill.style.width = Math.round(framesData[2].ratio * 100) + "%";
+  wrap.appendChild(f3.frame);
+
+  const f4 = makeFrame("ベストメモリー", framesData[3].ratio >= 1);
+  f4.steps.appendChild(makeStep("素材アップ", bestItems.length + "件", bestItems.length > 0, () => gotoTab("best", "uploadCardBest")));
+  const ch4 = document.createElement("span"); ch4.className = "fchev"; ch4.textContent = "＞";
+  f4.steps.appendChild(ch4);
+  f4.steps.appendChild(makeStep("入力する", bestInfoDone ? "入力済み" : "まだです", bestInfoDone, () => gotoTab("best", "bestInfoCard")));
+  f4.fill.style.width = Math.round(framesData[3].ratio * 100) + "%";
+  wrap.appendChild(f4.frame);
 }
 
 refreshSession();

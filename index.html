@@ -54,8 +54,15 @@
   .mini { height: 6px; background: #eee3c8; border-radius: 999px; overflow: hidden; margin-top: 5px; }
   .mini > div { height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: 999px; }
   .prow:last-child { border-bottom: none; }
-  .prow .mark { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #e9e2cf; color: #fff; text-align: center; line-height: 22px; font-size: 13px; font-weight: 800; }
-  .prow .mark.done { background: var(--gold); color: var(--navy); }
+  .mark { flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #e9e2cf; color: #fff; text-align: center; line-height: 22px; font-size: 13px; font-weight: 800; }
+  .mark.done { background: var(--gold); color: var(--navy); }
+  .step { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: #fffdf6; cursor: pointer; margin: 2px 0; }
+  .step-top { display: flex; align-items: center; gap: 8px; }
+  .step .sname { flex: 1; font-weight: 800; color: var(--navy); font-size: 15px; }
+  .step .scount { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .step .ssub { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.6; }
+  .chev { text-align: center; color: var(--gold); font-weight: 900; font-size: 15px; line-height: 1; padding: 2px 0; }
+  .chev span { display: inline-block; transform: rotate(90deg); }
   .prow .plabel { flex: 1; }
   .prow .pcount { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -100,23 +107,11 @@
   </header>
   <main>
     <div class="card">
-      <h2>ここでやること</h2>
-      <p class="note">卒球会ムービーを作るための素材集めのページです。下の3つのタブから、次のことをお願いします。</p>
-      <ul class="goals">
-        <li>代表写真（ユニフォーム姿のかっこいい写真）…1枚</li>
-        <li>幼い頃の写真・動画…5枚以上</li>
-        <li>入部してからの写真・動画…5枚以上</li>
-        <li>ベストメモリーの試合…動画1本と写真3〜5枚</li>
-      </ul>
-      <p class="note">できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。アップした写真・動画には、「説明を書く」タブから思い出を書いてください。</p>
-    </div>
-
-    <div class="card">
-      <h2>全体の進捗</h2>
-      <div class="bar"><div id="progressFill"></div></div>
-      <p class="note" id="progressPct">読み込み中…</p>
-      <div id="progressRows"></div>
-      <p class="note">※ 数字は目安です。目安より多くアップしても大丈夫です。</p>
+      <h2>やること</h2>
+      <div class="bar"><div id="flowFill"></div></div>
+      <p class="note" id="flowPct">全体の進捗 読み込み中…</p>
+      <div id="flowSteps"></div>
+      <p class="note">※ 数字は目安（最低ライン）です。目安より多くアップしても大丈夫です。できるだけ横向きで、元の画質のままアップしてください。何回かに分けてアップしても大丈夫です。各ステップをタップすると、その画面に移動します。</p>
     </div>
 
     <div class="tabs">
@@ -282,7 +277,7 @@ function setCurrentPlayer(p) {
   loadInfo();
   loadBestInfo();
   loadGrid();
-  loadProgress();
+  loadFlow();
 }
 
 $("playerSwitch").addEventListener("change", () => {
@@ -290,6 +285,13 @@ $("playerSwitch").addEventListener("change", () => {
   if (p) setCurrentPlayer(p);
 });
 sb.auth.onAuthStateChange(() => refreshSession());
+
+(function prefillId() {
+  try {
+    const q = new URLSearchParams(location.search).get("id");
+    if (q) $("loginId").value = q.trim().toLowerCase();
+  } catch (e) { /* ignore */ }
+})();
 
 $("loginBtn").addEventListener("click", async () => {
   $("loginError").textContent = "";
@@ -367,7 +369,7 @@ $("uploadBtn").addEventListener("click", async () => {
       : done + "件アップしました。「説明を書く」タブから、それぞれの思い出を書いてください。";
   }
   if (failed.length) $("uploadError").textContent = "アップできなかったものがあります：\n" + failed.join("\n");
-  loadProgress();
+  loadFlow();
   loadGrid();
   loadBestGrid();
 });
@@ -439,7 +441,7 @@ $("commentSaveBtn").addEventListener("click", async () => {
   if (err) { $("commentError").textContent = "保存に失敗しました：" + err.message; return; }
   $("commentOk").textContent = "保存しました。";
   loadGrid();
-  loadProgress();
+  loadFlow();
 });
 
 $("deleteBtn").addEventListener("click", async () => {
@@ -450,7 +452,7 @@ $("deleteBtn").addEventListener("click", async () => {
   if (error) { $("commentError").textContent = "削除に失敗しました：" + error.message; return; }
   $("detail").style.display = "none";
   loadGrid();
-  loadProgress();
+  loadFlow();
 });
 
 async function loadInfo() {
@@ -475,7 +477,7 @@ $("infoSaveBtn").addEventListener("click", async () => {
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("infoError").textContent = "保存に失敗しました：" + error.message; return; }
   $("infoOk").textContent = "保存しました。";
-  loadProgress();
+  loadFlow();
 });
 
 $("bestUploadJump").addEventListener("click", () => {
@@ -531,12 +533,12 @@ $("bestSaveBtn").addEventListener("click", async () => {
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("bestError").textContent = "保存に失敗しました：" + error.message; return; }
   $("bestOk").textContent = "保存しました。";
-  loadProgress();
+  loadFlow();
 });
 
-async function loadProgress() {
+async function loadFlow() {
   if (!currentPlayerId) return;
-  const wrap = $("progressRows");
+  const wrap = $("flowSteps");
   const { data: items } = await sb.from("media_items").select("id, category, kind, is_representative").eq("player_id", currentPlayerId);
   const list = items || [];
   const ids = list.map(i => i.id);
@@ -555,29 +557,35 @@ async function loadProgress() {
   const bestVideos = bestItems.filter(i => i.kind === "video").length;
   const infoDone = !!(info && filled(info.name_origin) && filled(info.join_episode) && filled(info.song1_title));
   const bestInfoDone = !!(info && filled(info.best_match) && filled(info.best_scene));
-  const cmtDone = list.length > 0 && commented.size >= list.length;
-  const rows = [
-    { label: "基本情報", done: infoDone, ratio: infoDone ? 1 : 0, count: infoDone ? "入力済み" : "まだです" },
-    { label: "代表写真", done: rep >= TARGETS.rep, ratio: Math.min(rep / TARGETS.rep, 1), count: rep + "枚（目安" + TARGETS.rep + "枚）" },
-    { label: "幼い頃の写真・動画", done: child >= TARGETS.child, ratio: Math.min(child / TARGETS.child, 1), count: child + "枚（目安" + TARGETS.child + "枚以上）" },
-    { label: "入部してからの写真・動画", done: join >= TARGETS.join, ratio: Math.min(join / TARGETS.join, 1), count: join + "枚（目安" + TARGETS.join + "枚以上）" },
-    { label: "ベストメモリーの素材", done: bestItems.length >= TARGETS.best, ratio: Math.min(bestItems.length / TARGETS.best, 1), count: "動画" + bestVideos + "本・写真" + (bestItems.length - bestVideos) + "枚" },
-    { label: "ベストメモリーの入力", done: bestInfoDone, ratio: bestInfoDone ? 1 : 0, count: bestInfoDone ? "入力済み" : "まだです" },
-    { label: "写真・動画の説明", done: cmtDone, ratio: list.length ? Math.min(commented.size / list.length, 1) : 0, count: list.length === 0 ? "まだです" : commented.size + " / " + list.length + "件" }
+  const cap = (n, t) => Math.min(n / t, 1);
+  const upRatio = (cap(rep, TARGETS.rep) + cap(child, TARGETS.child) + cap(join, TARGETS.join) + cap(bestItems.length, TARGETS.best)) / 4;
+  const cmtRatio = list.length ? Math.min(commented.size / list.length, 1) : 0;
+  const steps = [
+    { tab: "info", name: "基本情報を入力する", done: infoDone, ratio: infoDone ? 1 : 0, count: infoDone ? "入力済み" : "まだです", sub: "名前の由来・入部のきっかけ・希望曲" },
+    { tab: "upload", name: "写真・動画をアップする", done: upRatio >= 1, ratio: upRatio, count: "合計" + list.length + "件", sub: "代表写真 " + rep + "/" + TARGETS.rep + "枚 ・ 幼い頃 " + child + "/" + TARGETS.child + "枚以上 ・ 入部してから " + join + "/" + TARGETS.join + "枚以上 ・ ベストメモリー 動画" + bestVideos + "本・写真" + (bestItems.length - bestVideos) + "枚" },
+    { tab: "comments", name: "説明を書く", done: list.length > 0 && commented.size >= list.length, ratio: cmtRatio, count: list.length === 0 ? "まだです" : commented.size + "/" + list.length + "完了", sub: "アップした写真・動画に思い出を書く" },
+    { tab: "best", name: "ベストメモリーを入力する", done: bestInfoDone, ratio: bestInfoDone ? 1 : 0, count: bestInfoDone ? "入力済み" : "まだです", sub: "一番の思い出の試合について" }
   ];
-  const doneCount = rows.filter(r => r.done).length;
-  const pct = Math.round(rows.reduce((a, r) => a + r.ratio, 0) / rows.length * 100);
-  $("progressFill").style.width = pct + "%";
-  $("progressPct").textContent = "全体の進捗 " + pct + "%（" + doneCount + " / " + rows.length + " 項目）";
+  const pct = Math.round(steps.reduce((a, r) => a + r.ratio, 0) / steps.length * 100);
+  $("flowFill").style.width = pct + "%";
+  $("flowPct").textContent = "全体の進捗 " + pct + "%";
   wrap.innerHTML = "";
-  for (const r of rows) {
+  steps.forEach((st, idx) => {
+    if (idx > 0) {
+      const ch = document.createElement("div");
+      ch.className = "chev";
+      ch.innerHTML = "<span>＞</span>";
+      wrap.appendChild(ch);
+    }
     const div = document.createElement("div");
-    div.className = "prow";
-    div.innerHTML = "<div class='prow-top'><span class='mark" + (r.done ? " done" : "") + "'>" + (r.done ? "✓" : "") + "</span><span class='plabel'></span><span class='pcount'></span></div><div class='mini'><div style='width:" + Math.round(r.ratio * 100) + "%'></div></div>";
-    div.querySelector(".plabel").textContent = r.label;
-    div.querySelector(".pcount").textContent = r.count;
+    div.className = "step";
+    div.innerHTML = "<div class='step-top'><span class='mark" + (st.done ? " done" : "") + "'>" + (st.done ? "✓" : "") + "</span><span class='sname'></span><span class='scount'></span></div><div class='mini'><div style='width:" + Math.round(st.ratio * 100) + "%'></div></div><div class='ssub'></div>";
+    div.querySelector(".sname").textContent = st.name;
+    div.querySelector(".scount").textContent = "（" + st.count + "）";
+    div.querySelector(".ssub").textContent = st.sub;
+    div.addEventListener("click", () => showTab(st.tab));
     wrap.appendChild(div);
-  }
+  });
 }
 
 refreshSession();

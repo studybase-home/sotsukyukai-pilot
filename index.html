@@ -137,7 +137,7 @@
       <div id="submitArea">
         <p class="note">全て終わったら、提出してください。提出したあとは、見ることはできますが編集はできません。編集したい場合は、@CHIHIROまでお知らせください。</p>
         <button class="primary" id="submitBtn">提出する</button>
-        <div class="error" id="submitError"></div>
+        <div class="error" id="submitError" style="white-space:pre-line;"></div>
       </div>
     </div>
 
@@ -359,6 +359,28 @@ function setCurrentPlayer(p) {
 }
 $("submitBtn").addEventListener("click", async () => {
   if (submitted) return;
+  $("submitError").textContent = "";
+  const { data: items, error: e1 } = await sb.from("media_items").select("id, category, is_representative").eq("player_id", currentPlayerId);
+  if (e1) { $("submitError").textContent = "確認できませんでした：" + e1.message; return; }
+  const ids = (items || []).map(i => i.id);
+  const commented = new Set();
+  if (ids.length) {
+    const { data: cmts } = await sb.from("comments").select("media_id, body").in("media_id", ids);
+    for (const c of (cmts || [])) { if ((c.body || "").trim()) commented.add(c.media_id); }
+  }
+  const problems = [];
+  const child = (items || []).filter(i => i.category === "幼い頃");
+  const join = (items || []).filter(i => i.category === "入部してから");
+  const repN = (items || []).filter(i => i.is_representative).length;
+  if (child.length < TARGETS.child) problems.push("入部までの写真の枚数が足りません（いま" + child.length + "枚、目安" + TARGETS.child + "枚）");
+  if (join.length < TARGETS.join) problems.push("野球部での写真の枚数が足りません（いま" + join.length + "枚、目安" + TARGETS.join + "枚）");
+  if (!repN) problems.push("代表写真がまだ選ばれていません");
+  const groups = [["入部までの写真", ["幼い頃"]], ["野球部での写真", ["入部してから", "代表写真"]], ["ベストメモリー", ["ベストメモリーの試合"]]];
+  for (const [label, cats] of groups) {
+    const miss = (items || []).filter(i => cats.includes(i.category) && !commented.has(i.id)).length;
+    if (miss) problems.push("コメントが入力されていない写真が「" + label + "」に" + miss + "件あります");
+  }
+  if (problems.length) { $("submitError").textContent = problems.join("\n"); return; }
   if (!confirm("提出しますか？提出したあとは、編集できなくなります。")) return;
   const { error } = await sb.from("submissions").insert({ player_id: currentPlayerId });
   if (error) { $("submitError").textContent = "提出できませんでした：" + error.message; return; }

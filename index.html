@@ -75,10 +75,10 @@
   .grid .cell .thumb img, .grid .cell .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
   .grid .cell .side { flex: 1; min-width: 0; }
   .grid .cell .gdate { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .grid .cell .ginput { width: 100%; min-height: 54px; font-size: 13px; line-height: 1.5; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-family: inherit; box-sizing: border-box; }
-  .grid .cell .ginput[readonly] { background: #f4f1ea; color: #444; }
-  .grid .cell .miniBtn { margin-top: 6px; padding: 6px 16px; border-radius: 999px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; }
-  .grid .cell .miniBtn.saving { background: var(--navy); color: #fff; }
+  .grid .cell .ginput { width: 100%; min-height: 54px; font-size: 13px; line-height: 1.5; padding: 8px; border-radius: 8px; border: 1.5px solid var(--navy); background: #fff; font-family: inherit; box-sizing: border-box; cursor: pointer; }
+  .grid .cell .ginput[readonly] { background: #fff; border: 1.5px dashed #aeb6c6; color: #333; }
+  .grid .cell .miniBtn { margin-top: 6px; padding: 7px 18px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--navy); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .grid .cell .miniBtn.saving { background: var(--red); border-color: var(--red); color: #fff; }
   .grid .cell .badge { position: absolute; left: 4px; top: 4px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(16,27,54,.25); }
   .grid .cell .vmark { position: absolute; left: 4px; bottom: 4px; background: rgba(165,13,38,.9); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
   #detail { position: fixed; inset: 0; background: rgba(16,27,54,.62); display: none; z-index: 10; overflow-y: auto; }
@@ -93,7 +93,9 @@
   #loginView { max-width: 420px; margin: 40px auto; padding: 0 14px; }
   .hidden { display: none; }
   .hiddenFile { display: none; }
-  .pickBtn { width: 100%; padding: 14px; border: 2px dashed var(--navy); background: #fff; color: var(--navy); border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; font-family: inherit; margin-top: 6px; }
+  .pickBtn { width: 100%; padding: 18px; border: 2px dashed var(--navy); background: #fff; color: var(--navy); border-radius: 12px; font-weight: 800; font-size: 16px; cursor: pointer; font-family: inherit; margin-top: 6px; }
+  button.primary.upBtn { width: auto; padding: 10px 26px; font-size: 14px; margin-top: 10px; box-shadow: inset 0 -3px 0 var(--red); }
+  button.primary.upBtn:disabled { background: #c9cedb; box-shadow: none; }
   button.primary:disabled { background: #c9cedb; color: #ffffff; cursor: not-allowed; box-shadow: none; }
 </style>
 </head>
@@ -159,7 +161,7 @@
         <button type="button" class="pickBtn" id="pickChild">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputChild" accept="image/*,video/*" multiple>
         <div class="note" id="selChild"></div>
-        <button class="primary" id="uploadBtnChild" disabled>2. アップロード</button>
+        <button class="primary upBtn" id="uploadBtnChild" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkChild"></div>
         <div class="error" id="uploadErrorChild"></div>
       </div>
@@ -183,7 +185,7 @@
         <button type="button" class="pickBtn" id="pickJoin">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputJoin" accept="image/*,video/*" multiple>
         <div class="note" id="selJoin"></div>
-        <button class="primary" id="uploadBtnJoin" disabled>2. アップロード</button>
+        <button class="primary upBtn" id="uploadBtnJoin" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkJoin"></div>
         <div class="error" id="uploadErrorJoin"></div>
       </div>
@@ -202,7 +204,7 @@
         <button type="button" class="pickBtn" id="pickBest">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputBest" accept="image/*,video/*" multiple>
         <div class="note" id="selBest"></div>
-        <button class="primary" id="uploadBtnBest" disabled>2. アップロード</button>
+        <button class="primary upBtn" id="uploadBtnBest" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkBest"></div>
         <div class="error" id="uploadErrorBest"></div>
       </div>
@@ -468,10 +470,11 @@ async function loadGridInto(gridId, errId, cats) {
     if (item.is_representative) thumb += "<span class='badge'>代表写真</span>";
     const whenG = item.taken_at ? new Date(item.taken_at).toLocaleDateString("ja-JP") : "日付不明";
     let entry = cmtMap[item.id] || null;
-    cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集</button></div></div>";
+    cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集する</button></div></div>";
     const ta = cell.querySelector(".ginput");
     ta.value = entry ? entry.body : "";
     const editBtn = cell.querySelector(".miniBtn");
+    ta.addEventListener("click", () => { if (ta.readOnly) editBtn.click(); });
     cell.querySelector(".thumb").addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
     editBtn.addEventListener("click", async () => {
       if (ta.readOnly) {
@@ -493,7 +496,7 @@ async function loadGridInto(gridId, errId, cats) {
       entry = { id: cid, body: body };
       cmtMap[item.id] = entry;
       ta.readOnly = true; editBtn.classList.remove("saving"); editBtn.textContent = "保存しました";
-      setTimeout(() => { editBtn.textContent = "編集"; }, 1200);
+      setTimeout(() => { editBtn.textContent = "編集する"; }, 1200);
       loadFrames();
     });
     grid.appendChild(cell);

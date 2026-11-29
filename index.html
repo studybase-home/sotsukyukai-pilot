@@ -79,6 +79,9 @@
   .grid .cell .ginput[readonly] { background: #fff; border: 1.5px dashed #aeb6c6; color: #333; }
   .grid .cell .miniBtn { margin-top: 6px; padding: 7px 18px; border-radius: 999px; border: 1.5px solid var(--navy); background: var(--navy); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit; }
   .grid .cell .miniBtn.saving { background: var(--red); border-color: var(--red); color: #fff; }
+  .deadlineBox { background: #fff3d6; border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 12px; font-weight: 700; color: var(--navy); margin: 10px 0; font-size: 14px; line-height: 1.7; }
+  .submittedBox { background: #fdeef0; border: 1.5px solid var(--red); border-radius: 12px; padding: 10px 12px; font-weight: 700; color: var(--navy); margin: 10px 0; font-size: 14px; line-height: 1.7; }
+  body.locked .pickBtn, body.locked .upBtn, body.locked .miniBtn, body.locked #infoSaveBtn, body.locked #bestSaveBtn, body.locked #commentSaveBtn, body.locked #deleteBtn, body.locked #uploadCardChild, body.locked #uploadCardJoin, body.locked #uploadCardBest { display: none !important; }
   .grid .cell .badge { position: absolute; left: 4px; top: 4px; background: var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(16,27,54,.25); }
   .grid .cell .vmark { position: absolute; left: 4px; bottom: 4px; background: rgba(165,13,38,.9); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
   #detail { position: fixed; inset: 0; background: rgba(16,27,54,.62); display: none; z-index: 10; overflow-y: auto; }
@@ -124,10 +127,18 @@
     <div class="card">
       <h2>お願い</h2>
       <p class="note">このサイトでは、卒球会ムービーのための素材を集めます。去年の卒球会ムービーは<a href="https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NRFSQ7ntIK/view?usp=sharing" target="_blank" rel="noopener">こちらから</a>見られます。</p>
+      <div class="deadlineBox">締切：写真・動画は12月23日（水）まで<br>説明は1月16日（土）まで</div>
+      <p class="note">一度アップした素材や説明は、提出するまではいつでも削除・編集できます。</p>
+      <div id="submittedBanner" class="submittedBox hidden">提出済みです。内容を見ることはできますが、編集はできません。編集したい場合は、@CHIHIROまでお知らせください。</div>
       <div class="bar"><div id="frameFill"></div></div>
       <p class="note" id="framePct">全体の進捗 読み込み中…</p>
       <div id="frames"></div>
       <p class="note">※ 数字は目安です。目安より多くアップしても大丈夫です。ただし、ムービーの長さの都合で、アップしていただいた素材を全ては使えないことがあります。</p>
+      <div id="submitArea">
+        <p class="note">全て終わったら、提出してください。提出したあとは、見ることはできますが編集はできません。編集したい場合は、@CHIHIROまでお知らせください。</p>
+        <button class="primary" id="submitBtn">提出する</button>
+        <div class="error" id="submitError"></div>
+      </div>
     </div>
 
     <div class="tabs">
@@ -164,6 +175,7 @@
         <button class="primary upBtn" id="uploadBtnChild" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkChild"></div>
         <div class="error" id="uploadErrorChild"></div>
+        <p class="note">枚数が多い場合や、動画がある場合は、アップロードに時間がかかることがあります。</p>
       </div>
       <div class="card" id="gridCardChild">
         <h2>説明を書く</h2>
@@ -188,6 +200,7 @@
         <button class="primary upBtn" id="uploadBtnJoin" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkJoin"></div>
         <div class="error" id="uploadErrorJoin"></div>
+        <p class="note">枚数が多い場合や、動画がある場合は、アップロードに時間がかかることがあります。</p>
       </div>
       <div class="card" id="gridCardJoin">
         <h2>説明を書く</h2>
@@ -207,6 +220,7 @@
         <button class="primary upBtn" id="uploadBtnBest" disabled>2. アップロード</button>
         <div class="ok" id="uploadOkBest"></div>
         <div class="error" id="uploadErrorBest"></div>
+        <p class="note">枚数が多い場合や、動画がある場合は、アップロードに時間がかかることがあります。</p>
       </div>
       <div class="card" id="bestInfoCard">
         <h2>ベストメモリーについて入力する</h2>
@@ -235,7 +249,7 @@
     <input type="date" id="dTaken">
     <label for="commentBody">この写真・動画への説明</label>
     <textarea id="commentBody" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
-    <div class="checkline">
+    <div class="checkline" id="repLine">
       <input type="checkbox" id="repCheck">
       <label for="repCheck" style="margin:0;font-weight:400;">代表写真にする（ユニフォーム姿の決め写真）</label>
     </div>
@@ -262,6 +276,8 @@ const PLAYER_LABELS = {
 const TARGETS = { rep: 1, child: 10, join: 5 };
 const LAST_YEAR_URL = "https://drive.google.com/file/d/1HK8E61AxjuY5YhxDIcSIE5NRFSQ7ntIK/view?usp=sharing";
 let currentPlayerId = null;
+let isAdminUser = false;
+let submitted = false;
 let initDoneFor = null;
 let playersCache = [];
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -304,19 +320,49 @@ async function initApp() {
     opt.value = p.id; opt.textContent = labelOf(p);
     sw.appendChild(opt);
   }
+  isAdminUser = players.length > 1;
   if (players.length > 1) sw.classList.remove("hidden"); else sw.classList.add("hidden");
   setCurrentPlayer(players[0]);
 }
 
+const LOCK_FIELDS = "#panel-info input, #panel-info textarea, #panel-child textarea, #panel-join textarea, #panel-join select, #panel-best input, #panel-best textarea, #detail input, #detail textarea";
+function resetLockUI() {
+  submitted = false;
+  document.body.classList.remove("locked");
+  $("submittedBanner").classList.add("hidden");
+  $("submitArea").classList.toggle("hidden", isAdminUser);
+  $("submitError").textContent = "";
+  document.querySelectorAll(LOCK_FIELDS).forEach(el => { el.disabled = false; });
+}
+function applyLock() {
+  submitted = true;
+  document.body.classList.add("locked");
+  $("submitArea").classList.add("hidden");
+  $("submittedBanner").classList.remove("hidden");
+  document.querySelectorAll(LOCK_FIELDS).forEach(el => { el.disabled = true; });
+}
+async function loadSubmission() {
+  const { data, error } = await sb.from("submissions").select("player_id").eq("player_id", currentPlayerId).maybeSingle();
+  if (!error && data) applyLock();
+}
 function setCurrentPlayer(p) {
   currentPlayerId = p.id;
   $("playerTitle").textContent = labelOf(p);
   $("playerSwitch").value = p.id;
   $("detail").style.display = "none";
+  resetLockUI();
   loadInfo();
   loadBestInfo();
   loadFrames();
+  loadSubmission();
 }
+$("submitBtn").addEventListener("click", async () => {
+  if (submitted) return;
+  if (!confirm("提出しますか？提出したあとは、編集できなくなります。")) return;
+  const { error } = await sb.from("submissions").insert({ player_id: currentPlayerId });
+  if (error) { $("submitError").textContent = "提出できませんでした：" + error.message; return; }
+  applyLock();
+});
 
 $("playerSwitch").addEventListener("change", () => {
   const p = playersCache.find(x => x.id === $("playerSwitch").value);
@@ -450,6 +496,25 @@ $("uploadBtnJoin").addEventListener("click", () =>
 $("uploadBtnBest").addEventListener("click", () =>
   doUpload("fileInputBest", "uploadBtnBest", "uploadOkBest", "uploadErrorBest", "ベストメモリーの試合", "あわせて、下の欄にその試合についても入力してください。"));
 
+async function videoPoster(url) {
+  return new Promise(resolve => {
+    const v = document.createElement("video");
+    v.crossOrigin = "anonymous"; v.muted = true; v.playsInline = true; v.preload = "auto";
+    const to = setTimeout(() => resolve(null), 8000);
+    const done = val => { clearTimeout(to); resolve(val); };
+    v.addEventListener("loadedmetadata", () => { try { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); } catch (e) { done(null); } });
+    v.addEventListener("seeked", () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = v.videoWidth || 320; c.height = v.videoHeight || 240;
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        done(c.toDataURL("image/jpeg", 0.7));
+      } catch (e) { done(null); }
+    });
+    v.addEventListener("error", () => done(null));
+    v.src = url;
+  });
+}
 async function loadGridInto(gridId, errId, cats) {
   if (!currentPlayerId) return;
   const grid = $(gridId);
@@ -470,7 +535,7 @@ async function loadGridInto(gridId, errId, cats) {
     cell.className = "cell";
     let thumb = "";
     if (item.kind === "video") {
-      thumb = "<video src='" + (signed ? signed.signedUrl : "") + "' preload='metadata' muted playsinline></video><span class='vmark'>動画</span>";
+      thumb = "<video src='" + (signed ? signed.signedUrl : "") + "#t=0.5' preload='auto' muted playsinline></video><span class='vmark'>動画</span>";
     } else {
       thumb = "<img src='" + (signed ? signed.signedUrl : "") + "' alt='' loading='lazy'>";
     }
@@ -483,7 +548,20 @@ async function loadGridInto(gridId, errId, cats) {
     const editBtn = cell.querySelector(".miniBtn");
     ta.addEventListener("click", () => { if (ta.readOnly) editBtn.click(); });
     cell.querySelector(".thumb").addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
+    if (item.kind === "video" && signed) {
+      videoPoster(signed.signedUrl).then(pst => {
+        if (!pst) return;
+        const th = cell.querySelector(".thumb");
+        if (!th) return;
+        const img = document.createElement("img");
+        img.src = pst; img.alt = "";
+        th.insertBefore(img, th.firstChild);
+        const vd = th.querySelector("video");
+        if (vd) vd.remove();
+      });
+    }
     editBtn.addEventListener("click", async () => {
+      if (submitted) return;
       if (ta.readOnly) {
         ta.readOnly = false; ta.focus(); editBtn.textContent = "保存する"; editBtn.classList.add("saving");
         return;
@@ -528,6 +606,7 @@ async function openDetail(item, url) {
     $("dTaken").value = dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0");
   } else { $("dTaken").value = ""; }
   $("repCheck").checked = !!item.is_representative;
+  $("repLine").style.display = item.category === "幼い頃" ? "none" : "";
   const { data: cmts } = await sb.from("comments").select("*").eq("media_id", item.id)
     .order("updated_at", { ascending: false }).limit(1);
   if (cmts && cmts.length) { currentCommentId = cmts[0].id; $("commentBody").value = cmts[0].body || ""; }
@@ -537,6 +616,7 @@ async function openDetail(item, url) {
 $("detailCloseBtn").addEventListener("click", () => { $("detail").style.display = "none"; });
 
 $("commentSaveBtn").addEventListener("click", async () => {
+  if (submitted) return;
   if (!currentItem) return;
   $("commentOk").textContent = ""; $("commentError").textContent = "";
   const body = $("commentBody").value;
@@ -596,6 +676,7 @@ async function loadInfo() {
 }
 
 $("infoSaveBtn").addEventListener("click", async () => {
+  if (submitted) return;
   $("infoOk").textContent = ""; $("infoError").textContent = "";
   const row = {
     player_id: currentPlayerId,
@@ -620,6 +701,7 @@ async function loadBestInfo() {
 }
 
 $("bestSaveBtn").addEventListener("click", async () => {
+  if (submitted) return;
   $("bestOk").textContent = ""; $("bestError").textContent = "";
   const row = {
     player_id: currentPlayerId,

@@ -114,6 +114,7 @@
       <div class="bar"><div id="progressFill"></div></div>
       <p class="note" id="progressPct">読み込み中…</p>
       <div id="progressRows"></div>
+      <p class="note">※ 数字は目安です。目安より多くアップしても大丈夫です。</p>
     </div>
 
     <div class="tabs">
@@ -563,7 +564,7 @@ async function loadProgress() {
     { label: "ベストメモリーの素材", done: bestItems.length >= TARGETS.best, count: "動画" + bestVideos + "本・写真" + (bestItems.length - bestVideos) + "枚" },
     { label: "ベストメモリーの入力", done: bestInfoDone, count: bestInfoDone ? "入力済み" : "まだです" },
     { label: "監督・コーチとの写真", done: coach >= TARGETS.coach, count: coach + " / " + TARGETS.coach + "枚" },
-    { label: "写真・動画の説明", done: cmtDone, count: commented.size + " / " + list.length + "件" }
+    { label: "写真・動画の説明", done: cmtDone, count: list.length === 0 ? "まだです" : commented.size + " / " + list.length + "件" }
   ];
   const doneCount = rows.filter(r => r.done).length;
   const pct = Math.round(doneCount / rows.length * 100);

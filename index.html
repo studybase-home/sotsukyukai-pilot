@@ -249,13 +249,14 @@
     <p class="note" id="detailMeta"></p>
     <label for="dTaken">撮影した日（だいたいで大丈夫です）</label>
     <input type="date" id="dTaken">
-    <label for="commentBody">この写真・動画への説明</label>
+    <p class="note">撮影日を直したら、下の「保存する」を押してください。</p>
+    <label for="commentBody" id="commentLabel">この写真・動画への説明</label>
     <textarea id="commentBody" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
     <div class="checkline" id="repLine">
       <input type="checkbox" id="repCheck">
       <label for="repCheck" style="margin:0;font-weight:400;">代表写真にする（ユニフォーム姿の決め写真）</label>
     </div>
-    <button class="primary" id="commentSaveBtn">説明を保存</button>
+    <button class="primary" id="commentSaveBtn">保存する</button>
     <div class="ok" id="commentOk"></div>
     <div class="error" id="commentError"></div>
     <button class="sub" id="detailCloseBtn">閉じる</button>
@@ -569,11 +570,18 @@ async function loadGridInto(gridId, errId, cats) {
     if (item.is_representative) thumb += "<span class='badge'>代表写真</span>";
     const whenG = item.taken_at ? new Date(item.taken_at).toLocaleDateString("ja-JP") : "日付不明";
     let entry = cmtMap[item.id] || null;
-    cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集する</button></div></div>";
+    const noCmt = cats.includes("ベストメモリーの試合");
+    if (noCmt) {
+      cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div></div>";
+    } else {
+      cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集する</button></div></div>";
+    }
     const ta = cell.querySelector(".ginput");
-    ta.value = entry ? entry.body : "";
     const editBtn = cell.querySelector(".miniBtn");
+    if (ta && editBtn) {
+    ta.value = entry ? entry.body : "";
     ta.addEventListener("click", () => { if (ta.readOnly) editBtn.click(); });
+    }
     cell.querySelector(".thumb").addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
     if (item.kind === "video" && signed) {
       videoPoster(signed.signedUrl).then(pst => {
@@ -587,7 +595,7 @@ async function loadGridInto(gridId, errId, cats) {
         if (vd) vd.remove();
       });
     }
-    editBtn.addEventListener("click", async () => {
+    if (editBtn) editBtn.addEventListener("click", async () => {
       if (submitted) return;
       if (ta.readOnly) {
         ta.readOnly = false; ta.focus(); editBtn.textContent = "保存する"; editBtn.classList.add("saving");
@@ -634,6 +642,9 @@ async function openDetail(item, url) {
   } else { $("dTaken").value = ""; }
   $("repCheck").checked = !!item.is_representative;
   $("repLine").style.display = item.category === "幼い頃" ? "none" : "";
+  const isBest = item.category === "ベストメモリーの試合";
+  $("commentLabel").style.display = isBest ? "none" : "";
+  $("commentBody").style.display = isBest ? "none" : "";
   const { data: cmts } = await sb.from("comments").select("*").eq("media_id", item.id)
     .order("updated_at", { ascending: false }).limit(1);
   if (cmts && cmts.length) { currentCommentId = cmts[0].id; $("commentBody").value = cmts[0].body || ""; }
@@ -648,12 +659,14 @@ $("commentSaveBtn").addEventListener("click", async () => {
   $("commentOk").textContent = ""; $("commentError").textContent = "";
   const body = $("commentBody").value;
   let err = null;
+  if (currentItem.category !== "ベストメモリーの試合") {
   if (currentCommentId) {
     const r = await sb.from("comments").update({ body: body, updated_at: new Date().toISOString() }).eq("id", currentCommentId);
     err = r.error;
   } else {
     const r = await sb.from("comments").insert({ media_id: currentItem.id, body: body });
     err = r.error; if (!err) currentCommentId = r.data && r.data[0] ? r.data[0].id : currentCommentId;
+  }
   }
   const rep = $("repCheck").checked;
   if (rep !== !!currentItem.is_representative) {

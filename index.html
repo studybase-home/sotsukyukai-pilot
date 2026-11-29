@@ -843,7 +843,7 @@ async function loadFrames() {
   chip.className = "repchip" + (rep >= TARGETS.rep ? " done" : "");
   chip.textContent = rep >= TARGETS.rep ? "代表写真 済" : "代表写真 まだです";
   const f3 = makeFrame("野球部での写真 <span class='fnote'>5枚<span class='fred'>以上</span></span>", framesData[2].ratio >= 1, chip);
-  f3.steps.appendChild(makeStep("素材アップ", joinItems.length + "/" + TARGETS.join, joinUp >= 1, joinUp, () => gotoTab("join", "uploadCardJoin")));
+  f3.steps.appendChild(makeStep("素材アップ", joinGridItems.length + "/" + TARGETS.join, joinUp >= 1, joinUp, () => gotoTab("join", "uploadCardJoin")));
   const ch3 = document.createElement("span"); ch3.className = "fchev"; ch3.textContent = "＞";
   f3.steps.appendChild(ch3);
   f3.steps.appendChild(makeStep("説明を書く", joinGridItems.length === 0 ? "まだです" : cmtCount(joinGridItems) + "/" + joinGridItems.length, joinGridItems.length > 0 && cmtCount(joinGridItems) >= joinGridItems.length, joinCmt, () => gotoTab("join", "gridCardJoin")));

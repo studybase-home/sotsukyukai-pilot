@@ -757,7 +757,7 @@ function makeFrame(title, done, extraChip) {
   const t = document.createElement("div");
   t.className = "ftitle";
   t.innerHTML = "<span class='mark" + (done ? " done" : "") + "'>" + (done ? "✓" : "") + "</span><span class='fname'></span>";
-  t.querySelector(".fname").textContent = title;
+  t.querySelector(".fname").innerHTML = title;
   if (extraChip) t.appendChild(extraChip);
   f.appendChild(t);
   const steps = document.createElement("div");

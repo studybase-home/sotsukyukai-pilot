@@ -375,12 +375,9 @@ $("submitBtn").addEventListener("click", async () => {
   if (child.length < TARGETS.child) problems.push("入部までの写真の枚数が足りません（いま" + child.length + "枚、目安" + TARGETS.child + "枚）");
   if (join.length < TARGETS.join) problems.push("野球部での写真の枚数が足りません（いま" + join.length + "枚、目安" + TARGETS.join + "枚）");
   if (!repN) problems.push("代表写真がまだ選ばれていません");
-  const { data: info } = await sb.from("player_info").select("name_origin, join_episode, song1_title").eq("player_id", currentPlayerId).maybeSingle();
-  const missingInfo = [];
-  if (!info || !(info.name_origin || "").trim()) missingInfo.push("名前の由来");
-  if (!info || !(info.join_episode || "").trim()) missingInfo.push("入部エピソード");
-  if (!info || !(info.song1_title || "").trim()) missingInfo.push("希望曲");
-  if (missingInfo.length) problems.push("基本情報が全て入力されていません（未入力：" + missingInfo.join("、") + "）");
+  const { data: info } = await sb.from("player_info").select("name_origin, join_episode, song1_title, song2").eq("player_id", currentPlayerId).maybeSingle();
+  const infoMissing = !info || !(info.name_origin || "").trim() || !(info.join_episode || "").trim() || !(info.song1_title || "").trim() || !(info.song2 || "").trim();
+  if (infoMissing) problems.push("基本情報に入力されていない項目があります");
   const groups = [["入部までの写真", ["幼い頃"]], ["野球部での写真", ["入部してから", "代表写真"]], ["ベストメモリー", ["ベストメモリーの試合"]]];
   for (const [label, cats] of groups) {
     const miss = (items || []).filter(i => cats.includes(i.category) && !commented.has(i.id)).length;

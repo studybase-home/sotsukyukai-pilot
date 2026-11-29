@@ -57,9 +57,12 @@
   .frame .ftitle { display: flex; align-items: center; gap: 8px; font-family: "Zen Maru Gothic", "M PLUS Rounded 1c", sans-serif; font-weight: 900; color: var(--navy); font-size: 15px; }
   .frame .ftitle .fname { flex: 1; }
   .frame .fsteps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .fstep { flex: 1 1 auto; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: var(--navy); cursor: pointer; text-align: center; white-space: nowrap; font-family: inherit; }
-  .fstep .cnt { color: var(--muted); }
-  .fstep.done { border-color: var(--gold); background: #fdf6e0; }
+  .fstep { position: relative; overflow: hidden; flex: 1 1 auto; border: 2px solid var(--navy); background: #fff; border-radius: 10px; padding: 12px 10px; font-size: 14px; font-weight: 800; color: var(--navy); cursor: pointer; text-align: center; white-space: nowrap; font-family: inherit; box-shadow: 0 2px 0 rgba(23,38,74,.35); }
+  .fstep:active { transform: translateY(2px); box-shadow: none; }
+  .fstep .fill { position: absolute; top: 0; left: 0; bottom: 0; background: linear-gradient(90deg, rgba(200,16,46,.22), rgba(240,173,26,.45)); }
+  .fstep .flabel { position: relative; }
+  .fstep .cnt { color: var(--muted); font-weight: 700; }
+  .fstep.done { border-color: var(--gold); }
   .fchev { color: var(--gold); font-weight: 900; font-size: 14px; }
   .repchip { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #e9e2cf; color: var(--muted); white-space: nowrap; }
   .repchip.done { background: var(--gold); color: var(--navy); }
@@ -127,10 +130,8 @@
         <textarea id="f_name_origin" placeholder="例：○○という意味を込めて／家族の名前から など"></textarea>
         <label for="f_join_episode">野球を始めたきっかけ・入部したときのエピソード</label>
         <textarea id="f_join_episode" placeholder="例：体験会で○○だったので、その場で入部を決めた など"></textarea>
-        <label for="f_song1_title">希望曲の曲名</label>
-        <input type="text" id="f_song1_title">
-        <label for="f_song1_artist">アーティスト名</label>
-        <input type="text" id="f_song1_artist">
+        <label for="f_song1">希望曲（曲名とアーティスト）</label>
+        <input type="text" id="f_song1" placeholder="例：GReeeeNのキセキ">
         <label for="f_song2">第2希望（曲名とアーティスト）</label>
         <input type="text" id="f_song2">
         <button class="primary" id="infoSaveBtn">基本情報を保存</button>
@@ -516,8 +517,7 @@ async function loadInfo() {
   if (!data) return;
   $("f_name_origin").value = data.name_origin || "";
   $("f_join_episode").value = data.join_episode || "";
-  $("f_song1_title").value = data.song1_title || "";
-  $("f_song1_artist").value = data.song1_artist || "";
+  $("f_song1").value = [data.song1_title, data.song1_artist].filter(function (v) { return v && String(v).trim(); }).join(" ");
   $("f_song2").value = data.song2 || "";
 }
 
@@ -526,7 +526,7 @@ $("infoSaveBtn").addEventListener("click", async () => {
   const row = {
     player_id: currentPlayerId,
     name_origin: $("f_name_origin").value, join_episode: $("f_join_episode").value,
-    song1_title: $("f_song1_title").value, song1_artist: $("f_song1_artist").value,
+    song1_title: $("f_song1").value, song1_artist: "",
     song2: $("f_song2").value, updated_at: new Date().toISOString()
   };
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
@@ -559,11 +559,12 @@ $("bestSaveBtn").addEventListener("click", async () => {
   loadFrames();
 });
 
-function makeStep(label, countText, done, onClick) {
+function makeStep(label, countText, done, ratio, onClick) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "fstep" + (done ? " done" : "");
-  b.innerHTML = label + " <span class='cnt'>（" + countText + "）</span>";
+  const pct = Math.round(Math.max(0, Math.min(ratio || 0, 1)) * 100);
+  b.innerHTML = "<span class='fill' style='width:" + pct + "%'></span><span class='flabel'>" + label + " <span class='cnt'>（" + countText + "）</span></span>";
   b.addEventListener("click", onClick);
   return b;
 }
@@ -580,11 +581,7 @@ function makeFrame(title, done, extraChip) {
   const steps = document.createElement("div");
   steps.className = "fsteps";
   f.appendChild(steps);
-  const mini = document.createElement("div");
-  mini.className = "mini";
-  mini.innerHTML = "<div></div>";
-  f.appendChild(mini);
-  return { frame: f, steps: steps, fill: mini.firstChild };
+  return { frame: f, steps: steps };
 }
 
 async function loadFrames() {
@@ -632,35 +629,31 @@ async function loadFrames() {
   wrap.innerHTML = "";
 
   const f1 = makeFrame("基本情報", infoDone);
-  f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : "まだです", infoDone, () => gotoTab("info")));
-  f1.fill.style.width = Math.round(framesData[0].ratio * 100) + "%";
+  f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : "まだです", infoDone, infoDone ? 1 : 0, () => gotoTab("info")));
   wrap.appendChild(f1.frame);
 
   const f2 = makeFrame("入部までの写真", framesData[1].ratio >= 1);
-  f2.steps.appendChild(makeStep("素材アップ", childItems.length + "/" + TARGETS.child, childUp >= 1, () => gotoTab("child", "uploadCardChild")));
+  f2.steps.appendChild(makeStep("素材アップ", childItems.length + "/" + TARGETS.child, childUp >= 1, childUp, () => gotoTab("child", "uploadCardChild")));
   const ch2 = document.createElement("span"); ch2.className = "fchev"; ch2.textContent = "＞";
   f2.steps.appendChild(ch2);
-  f2.steps.appendChild(makeStep("説明を書く", childItems.length === 0 ? "まだです" : cmtCount(childItems) + "/" + childItems.length, childItems.length > 0 && cmtCount(childItems) >= childItems.length, () => gotoTab("child", "gridCardChild")));
-  f2.fill.style.width = Math.round(framesData[1].ratio * 100) + "%";
+  f2.steps.appendChild(makeStep("説明を書く", childItems.length === 0 ? "まだです" : cmtCount(childItems) + "/" + childItems.length, childItems.length > 0 && cmtCount(childItems) >= childItems.length, childCmt, () => gotoTab("child", "gridCardChild")));
   wrap.appendChild(f2.frame);
 
   const chip = document.createElement("span");
   chip.className = "repchip" + (rep >= TARGETS.rep ? " done" : "");
   chip.textContent = rep >= TARGETS.rep ? "代表写真 済" : "代表写真 まだです";
   const f3 = makeFrame("野球部での写真", framesData[2].ratio >= 1, chip);
-  f3.steps.appendChild(makeStep("素材アップ", joinItems.length + "/" + TARGETS.join, joinUp >= 1, () => gotoTab("join", "uploadCardJoin")));
+  f3.steps.appendChild(makeStep("素材アップ", joinItems.length + "/" + TARGETS.join, joinUp >= 1, joinUp, () => gotoTab("join", "uploadCardJoin")));
   const ch3 = document.createElement("span"); ch3.className = "fchev"; ch3.textContent = "＞";
   f3.steps.appendChild(ch3);
-  f3.steps.appendChild(makeStep("説明を書く", joinGridItems.length === 0 ? "まだです" : cmtCount(joinGridItems) + "/" + joinGridItems.length, joinGridItems.length > 0 && cmtCount(joinGridItems) >= joinGridItems.length, () => gotoTab("join", "gridCardJoin")));
-  f3.fill.style.width = Math.round(framesData[2].ratio * 100) + "%";
+  f3.steps.appendChild(makeStep("説明を書く", joinGridItems.length === 0 ? "まだです" : cmtCount(joinGridItems) + "/" + joinGridItems.length, joinGridItems.length > 0 && cmtCount(joinGridItems) >= joinGridItems.length, joinCmt, () => gotoTab("join", "gridCardJoin")));
   wrap.appendChild(f3.frame);
 
   const f4 = makeFrame("ベストメモリー", framesData[3].ratio >= 1);
-  f4.steps.appendChild(makeStep("素材アップ", bestItems.length + "件", bestItems.length > 0, () => gotoTab("best", "uploadCardBest")));
+  f4.steps.appendChild(makeStep("素材アップ", bestItems.length + "件", bestItems.length > 0, bestUp, () => gotoTab("best", "uploadCardBest")));
   const ch4 = document.createElement("span"); ch4.className = "fchev"; ch4.textContent = "＞";
   f4.steps.appendChild(ch4);
-  f4.steps.appendChild(makeStep("入力する", bestInfoDone ? "入力済み" : "まだです", bestInfoDone, () => gotoTab("best", "bestInfoCard")));
-  f4.fill.style.width = Math.round(framesData[3].ratio * 100) + "%";
+  f4.steps.appendChild(makeStep("入力する", bestInfoDone ? "入力済み" : "まだです", bestInfoDone, bestInfoDone ? 1 : 0, () => gotoTab("best", "bestInfoCard")));
   wrap.appendChild(f4.frame);
 }
 

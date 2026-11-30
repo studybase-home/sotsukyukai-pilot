@@ -63,6 +63,7 @@
   .frame .ftitle .fnote { font-size: 12px; color: var(--muted); font-weight: 700; }
   .frame .ftitle .fred { color: var(--red); }
   .fred { color: var(--red); }
+  .charCount { text-align: right; font-size: 12px; color: #666; margin-top: 2px; }
   .frame .fsteps { display: flex; align-items: stretch; gap: 6px; flex-wrap: nowrap; margin-top: 8px; }
   .fstep { position: relative; overflow: hidden; flex: 1 1 0; min-width: 0; border: 2px solid var(--navy); background: #fff; border-radius: 10px; padding: 10px 6px; font-size: 14px; font-weight: 800; color: var(--navy); cursor: pointer; text-align: center; white-space: normal; line-height: 1.3; font-family: inherit; box-shadow: 0 2px 0 rgba(23,38,74,.35); }
   .fstep:active { transform: translateY(2px); box-shadow: none; }
@@ -169,9 +170,11 @@
         <h2>基本情報を入力する</h2>
         <label for="f_name_origin">名前の由来</label>
         <textarea id="f_name_origin" maxlength="100" placeholder="例：○○という意味を込めて／家族の名前から など"></textarea>
+        <div class="charCount" id="cnt_name_origin">0/100文字</div>
         <p class="note">目安：50文字くらいまで（最大100文字）</p>
         <label for="f_join_episode">野球を始めたきっかけ・入部したときのエピソード</label>
         <textarea id="f_join_episode" maxlength="200" placeholder="例：体験会で○○だったので、その場で入部を決めた など"></textarea>
+        <div class="charCount" id="cnt_join_episode">0/200文字</div>
         <p class="note">目安：100文字くらいまで（最大200文字）</p>
         <label for="f_song1">希望曲（曲名とアーティスト）</label>
         <input type="text" id="f_song1" placeholder="例：Jonas Blue・BE:FIRSTのDon't Wake Me Up">
@@ -252,6 +255,7 @@
         <div class="grid tiles" id="bestGrid"></div>
         <label for="b_best_memory">どんな思い出ですか</label>
         <textarea id="b_best_memory" maxlength="400"></textarea>
+        <div class="charCount" id="cnt_best_memory">0/400文字</div>
         <p class="note">最大400文字まで書けます。書きたい人は、たっぷり書いて大丈夫です。</p>
         <button class="primary" id="bestSaveBtn">ベストメモリーを保存</button>
         <div class="ok" id="bestOk"></div>
@@ -272,6 +276,7 @@
     <p class="note">撮影した頃を直したら、下の「保存する」を押してください。</p>
     <label for="commentBody" id="commentLabel">この写真・動画への説明</label>
     <textarea id="commentBody" maxlength="60" placeholder="その頃の様子や、この写真にまつわる思い出を書いてください"></textarea>
+    <div class="charCount" id="cnt_comment_body">0/60文字</div>
     <div class="checkline" id="repLine">
       <input type="checkbox" id="repCheck">
       <label for="repCheck" style="margin:0;font-weight:400;">代表写真にする（ユニフォーム姿の決め写真）</label>
@@ -510,6 +515,9 @@ async function doUpload(inputId, btnId, okId, errId, category, doneMessage) {
   if (!files.length) { $(errId).textContent = "写真・動画を選んでください。"; return; }
   $(btnId).disabled = true;
   $(okId).textContent = "アップロード中…";
+  if (category === "代表写真") {
+    await sb.from("media_items").update({ is_representative: false }).eq("player_id", currentPlayerId).eq("is_representative", true);
+  }
   let done = 0, failed = [];
   for (const file of files) {
     const ext = (file.name.split(".").pop() || "bin").toLowerCase();
@@ -624,12 +632,15 @@ async function loadGridInto(gridId, errId, cats) {
       cell.classList.add("tile");
       cell.innerHTML = "<div class='thumb'>" + thumb + "</div>";
     } else {
-      cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly maxlength='60' placeholder='説明を書いてください'></textarea><button type='button' class='miniBtn'>編集する</button><button type='button' class='miniBtn delBtn'>削除</button></div></div>";
+      cell.innerHTML = "<div class='gdateTop'>撮影日：" + whenG + "</div><div class='grow'><div class='thumb'>" + thumb + "</div><div class='side'><textarea class='ginput' readonly maxlength='60' placeholder='説明を書いてください'></textarea><div class='charCount gcount'>0/60文字</div><button type='button' class='miniBtn'>編集する</button><button type='button' class='miniBtn delBtn'>削除</button></div></div>";
     }
     const ta = cell.querySelector(".ginput");
     const editBtn = cell.querySelector(".miniBtn");
     if (ta && editBtn) {
     ta.value = entry ? entry.body : "";
+    const gc = cell.querySelector(".gcount");
+    const updGc = () => { if (gc) gc.textContent = ta.value.length + "/60文字"; };
+    ta.addEventListener("input", updGc); updGc();
     ta.addEventListener("click", () => { if (ta.readOnly) editBtn.click(); });
     }
     cell.querySelector(".thumb").addEventListener("click", () => openDetail(item, signed ? signed.signedUrl : ""));
@@ -716,8 +727,14 @@ async function openDetail(item, url) {
   const { data: cmts } = await sb.from("comments").select("*").eq("media_id", item.id)
     .order("updated_at", { ascending: false }).limit(1);
   if (cmts && cmts.length) { currentCommentId = cmts[0].id; $("commentBody").value = cmts[0].body || ""; }
+  refreshCounters();
   $("detail").style.display = "block";
 }
+
+const COUNTERS = [["f_name_origin", "cnt_name_origin"], ["f_join_episode", "cnt_join_episode"], ["b_best_memory", "cnt_best_memory"], ["commentBody", "cnt_comment_body"]];
+function refreshCounters() { for (const [taId, cntId] of COUNTERS) { const ta = $(taId), el = $(cntId); if (ta && el) el.textContent = ta.value.length + "/" + ta.maxLength + "文字"; } }
+for (const [taId] of COUNTERS) { const ta = $(taId); if (ta) ta.addEventListener("input", refreshCounters); }
+refreshCounters();
 
 $("detailCloseBtn").addEventListener("click", () => { $("detail").style.display = "none"; });
 
@@ -743,8 +760,10 @@ $("commentSaveBtn").addEventListener("click", async () => {
       const r0 = await sb.from("media_items").update({ is_representative: false }).eq("player_id", currentPlayerId).eq("is_representative", true);
       if (r0.error) err = r0.error;
     }
-    const r2 = await sb.from("media_items").update({ is_representative: rep }).eq("id", currentItem.id);
-    if (r2.error) err = r2.error; else currentItem.is_representative = rep;
+    const patch = { is_representative: rep };
+    if (!rep && currentItem.category === "代表写真") patch.category = "入部してから";
+    const r2 = await sb.from("media_items").update(patch).eq("id", currentItem.id);
+    if (r2.error) err = r2.error; else { currentItem.is_representative = rep; if (patch.category) currentItem.category = patch.category; }
   }
   const newLabel = $("dTaken").value.trim();
   if (newLabel !== (currentItem.taken_label || "")) {
@@ -783,6 +802,7 @@ async function loadInfo() {
   $("f_song1").value = [data.song1_title, data.song1_artist].filter(function (v) { return v && String(v).trim(); }).join(" ");
   $("f_song2").value = data.song2 || "";
   formSnap.info = snapInfo();
+  refreshCounters();
 }
 
 $("infoSaveBtn").addEventListener("click", async () => {
@@ -810,6 +830,7 @@ async function loadBestInfo() {
   $("b_best_match").value = data.best_match || "";
   $("b_best_memory").value = data.best_reason || data.best_scene || "";
   formSnap.best = snapBest();
+  refreshCounters();
 }
 
 $("bestSaveBtn").addEventListener("click", async () => {
@@ -877,7 +898,7 @@ async function loadFrames() {
   const joinItems = inCats(["入部してから"]);
   const joinGridItems = inCats(["入部してから", "代表写真"]);
   const bestItems = inCats(["ベストメモリーの試合"]);
-  const rep = list.filter(i => i.is_representative || i.category === "代表写真").length;
+  const rep = list.filter(i => i.is_representative).length;
 
   const infoCount = info ? [info.name_origin, info.join_episode, info.song1_title, info.song2].filter(filled).length : 0;
   const infoRatio = infoCount / 4;

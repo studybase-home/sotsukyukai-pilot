@@ -445,7 +445,21 @@ $("loginBtn").addEventListener("click", async () => {
 
 $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); refreshSession(); });
 
+const formSnap = { info: null, best: null };
+function snapInfo() { return { a: $("f_name_origin").value, b: $("f_join_episode").value, c: $("f_song1").value, d: $("f_song2").value }; }
+function snapBest() { return { a: $("b_best_date").value, b: $("b_best_match").value, c: $("b_best_memory").value }; }
+function hasUnsaved() {
+  if (formSnap.info && JSON.stringify(formSnap.info) !== JSON.stringify(snapInfo())) return true;
+  if (formSnap.best && JSON.stringify(formSnap.best) !== JSON.stringify(snapBest())) return true;
+  if (document.querySelector("#gridChild textarea.ginput:not([readonly]), #gridJoin textarea.ginput:not([readonly])")) return true;
+  return false;
+}
 function showTab(name) {
+  const cur = document.querySelector(".tabs button.active");
+  if (cur && cur.dataset.tab !== name && hasUnsaved()) {
+    if (!confirm("入力した内容が、まだ保存されていません。このまま移動すると消えてしまいます。移動しますか？")) return;
+    formSnap.info = snapInfo(); formSnap.best = snapBest();
+  }
   for (const btn of document.querySelectorAll(".tabs button")) {
     btn.classList.toggle("active", btn.dataset.tab === name);
   }
@@ -763,6 +777,7 @@ async function loadInfo() {
   $("f_join_episode").value = data.join_episode || "";
   $("f_song1").value = [data.song1_title, data.song1_artist].filter(function (v) { return v && String(v).trim(); }).join(" ");
   $("f_song2").value = data.song2 || "";
+  formSnap.info = snapInfo();
 }
 
 $("infoSaveBtn").addEventListener("click", async () => {
@@ -777,6 +792,7 @@ $("infoSaveBtn").addEventListener("click", async () => {
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("infoError").textContent = "保存に失敗しました：" + error.message; return; }
   $("infoOk").textContent = "保存しました。";
+  formSnap.info = snapInfo();
   localInfo = Object.assign({}, localInfo || {}, row);
   loadFrames();
 });
@@ -788,6 +804,7 @@ async function loadBestInfo() {
   $("b_best_date").value = data.best_date || "";
   $("b_best_match").value = data.best_match || "";
   $("b_best_memory").value = data.best_reason || data.best_scene || "";
+  formSnap.best = snapBest();
 }
 
 $("bestSaveBtn").addEventListener("click", async () => {
@@ -802,6 +819,7 @@ $("bestSaveBtn").addEventListener("click", async () => {
   const { error } = await sb.from("player_info").upsert(row, { onConflict: "player_id" });
   if (error) { $("bestError").textContent = "保存に失敗しました：" + error.message; return; }
   $("bestOk").textContent = "保存しました。";
+  formSnap.best = snapBest();
   localInfo = Object.assign({}, localInfo || {}, row);
   loadFrames();
 });

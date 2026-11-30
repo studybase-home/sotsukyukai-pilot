@@ -164,7 +164,7 @@
 
     <div class="panelBox">
     <div id="panel-info">
-      <div class="card">
+      <div class="card" id="infoCard">
         <h2>基本情報を入力する</h2>
         <label for="f_name_origin">名前の由来</label>
         <textarea id="f_name_origin" maxlength="100" placeholder="例：○○という意味を込めて／家族の名前から など"></textarea>
@@ -212,6 +212,7 @@
           <option value="入部してから">入部してからの写真・動画</option>
           <option value="代表写真">代表写真（ユニフォーム姿）</option>
         </select>
+        <p class="note">代表写真をアップするときは、上の「種類」を「代表写真（ユニフォーム姿）」に変えてから、写真を選んでください。</p>
         <button type="button" class="pickBtn" id="pickJoin">1. 写真・動画を選ぶ</button>
         <input type="file" class="hiddenFile" id="fileInputJoin" multiple>
         <div class="note" id="selJoin"></div>
@@ -877,9 +878,9 @@ async function loadFrames() {
   const bestItems = inCats(["ベストメモリーの試合"]);
   const rep = list.filter(i => i.is_representative || i.category === "代表写真").length;
 
-  const infoCount = info ? [info.name_origin, info.join_episode, info.song1_title].filter(filled).length : 0;
-  const infoRatio = infoCount / 3;
-  const infoDone = infoCount === 3;
+  const infoCount = info ? [info.name_origin, info.join_episode, info.song1_title, info.song2].filter(filled).length : 0;
+  const infoRatio = infoCount / 4;
+  const infoDone = infoCount === 4;
   const bestInfoCount = info ? [info.best_date, info.best_match, (info.best_reason || "").trim() || info.best_scene].filter(filled).length : 0;
   const bestInfoRatio = bestInfoCount / 3;
   const bestInfoDone = bestInfoCount === 3;
@@ -905,7 +906,7 @@ async function loadFrames() {
   wrap.innerHTML = "";
 
   const f1 = makeFrame("基本情報", infoDone);
-  f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : (infoCount > 0 ? "入力途中" : "まだです"), infoDone, infoRatio, () => gotoTab("info")));
+  f1.steps.appendChild(makeStep("入力する", infoDone ? "入力済み" : (infoCount > 0 ? "入力途中" : "まだです"), infoDone, infoRatio, () => gotoTab("info", "infoCard")));
   wrap.appendChild(f1.frame);
 
   const f2 = makeFrame("入部までの写真・動画 <span class='fnote'>10枚<span class='fred'>以上</span></span>", framesData[1].ratio >= 1);

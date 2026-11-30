@@ -454,6 +454,9 @@ function hasUnsaved() {
   if (document.querySelector("#gridChild textarea.ginput:not([readonly]), #gridJoin textarea.ginput:not([readonly])")) return true;
   return false;
 }
+window.addEventListener("beforeunload", (e) => {
+  if (hasUnsaved()) { e.preventDefault(); e.returnValue = ""; }
+});
 function showTab(name) {
   const cur = document.querySelector(".tabs button.active");
   if (cur && cur.dataset.tab !== name && hasUnsaved()) {

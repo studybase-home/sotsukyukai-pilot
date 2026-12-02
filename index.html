@@ -411,7 +411,7 @@ $("submitBtn").addEventListener("click", async () => {
   const bestV = (items || []).filter(i => i.category === "ベストメモリーの試合" && i.kind === "video").length;
   if (!(bestP >= 5 || bestV >= 1)) problems.push("ベストメモリーの素材が足りません（目安：写真5枚以上、または動画1つ以上）");
   const { data: info } = await sb.from("player_info").select("name_origin, join_date, join_episode, song1_title, song2, best_date, best_match, best_reason, best_scene").eq("player_id", currentPlayerId).maybeSingle();
-  const infoMissing = !info || !(info.name_origin || "").trim() || !(info.join_date || "").trim() || !(info.join_episode || "").trim() || !(info.song1_title || "").trim() || !(info.song2 || "").trim();
+  const infoMissing = !info || !(info.name_origin || "").trim() || !(info.join_episode || "").trim() || !(info.song1_title || "").trim() || !(info.song2 || "").trim();
   if (infoMissing) problems.push("基本情報に入力されていない項目があります");
   const bestMemoryMissing = !info || !(info.best_date || "").trim() || !(info.best_match || "").trim() || !((info.best_reason || "").trim() || (info.best_scene || "").trim());
   if (bestMemoryMissing) problems.push("ベストメモリーの日付・試合・思い出が入力されていません");
@@ -903,9 +903,9 @@ async function loadFrames() {
   const bestItems = inCats(["ベストメモリーの試合"]);
   const rep = list.filter(i => i.is_representative).length;
 
-  const infoCount = info ? [info.name_origin, info.join_date, info.join_episode, info.song1_title, info.song2].filter(filled).length : 0;
-  const infoRatio = infoCount / 5;
-  const infoDone = infoCount === 5;
+  const infoCount = info ? [info.name_origin, info.join_episode, info.song1_title, info.song2].filter(filled).length : 0;
+  const infoRatio = infoCount / 4;
+  const infoDone = infoCount === 4;
   const bestInfoCount = info ? [info.best_date, info.best_match, (info.best_reason || "").trim() || info.best_scene].filter(filled).length : 0;
   const bestInfoRatio = bestInfoCount / 3;
   const bestInfoDone = bestInfoCount === 3;

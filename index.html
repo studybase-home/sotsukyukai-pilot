@@ -172,6 +172,8 @@
         <textarea id="f_name_origin" maxlength="100" placeholder="例：○○という意味を込めて／家族の名前から など"></textarea>
         <div class="charCount" id="cnt_name_origin">0/100文字</div>
         <p class="note">目安：50文字くらいまで（最大100文字）</p>
+        <label for="f_join_date">入部時期</label>
+        <input type="text" id="f_join_date" placeholder="例：2021年4月ごろ／3年生の春">
         <label for="f_join_episode">野球を始めたきっかけ・入部したときのエピソード</label>
         <textarea id="f_join_episode" maxlength="200" placeholder="例：体験会で○○だったので、その場で入部を決めた など"></textarea>
         <div class="charCount" id="cnt_join_episode">0/200文字</div>
@@ -408,8 +410,8 @@ $("submitBtn").addEventListener("click", async () => {
   const bestP = (items || []).filter(i => i.category === "ベストメモリーの試合" && i.kind !== "video").length;
   const bestV = (items || []).filter(i => i.category === "ベストメモリーの試合" && i.kind === "video").length;
   if (!(bestP >= 5 || bestV >= 1)) problems.push("ベストメモリーの素材が足りません（目安：写真5枚以上、または動画1つ以上）");
-  const { data: info } = await sb.from("player_info").select("name_origin, join_episode, song1_title, song2, best_date, best_match, best_reason, best_scene").eq("player_id", currentPlayerId).maybeSingle();
-  const infoMissing = !info || !(info.name_origin || "").trim() || !(info.join_episode || "").trim() || !(info.song1_title || "").trim() || !(info.song2 || "").trim();
+  const { data: info } = await sb.from("player_info").select("name_origin, join_date, join_episode, song1_title, song2, best_date, best_match, best_reason, best_scene").eq("player_id", currentPlayerId).maybeSingle();
+  const infoMissing = !info || !(info.name_origin || "").trim() || !(info.join_date || "").trim() || !(info.join_episode || "").trim() || !(info.song1_title || "").trim() || !(info.song2 || "").trim();
   if (infoMissing) problems.push("基本情報に入力されていない項目があります");
   const bestMemoryMissing = !info || !(info.best_date || "").trim() || !(info.best_match || "").trim() || !((info.best_reason || "").trim() || (info.best_scene || "").trim());
   if (bestMemoryMissing) problems.push("ベストメモリーの日付・試合・思い出が入力されていません");
@@ -453,7 +455,7 @@ $("loginBtn").addEventListener("click", async () => {
 $("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); refreshSession(); });
 
 const formSnap = { info: null, best: null };
-function snapInfo() { return { a: $("f_name_origin").value, b: $("f_join_episode").value, c: $("f_song1").value, d: $("f_song2").value }; }
+function snapInfo() { return { a: $("f_name_origin").value, b: $("f_join_episode").value, c: $("f_song1").value, d: $("f_song2").value, e: $("f_join_date").value }; }
 function snapBest() { return { a: $("b_best_date").value, b: $("b_best_match").value, c: $("b_best_memory").value }; }
 function hasUnsaved() {
   if (formSnap.info && JSON.stringify(formSnap.info) !== JSON.stringify(snapInfo())) return true;
@@ -798,6 +800,7 @@ async function loadInfo() {
   const { data } = await sb.from("player_info").select("*").eq("player_id", currentPlayerId).maybeSingle();
   if (!data) return;
   $("f_name_origin").value = data.name_origin || "";
+  $("f_join_date").value = data.join_date || "";
   $("f_join_episode").value = data.join_episode || "";
   $("f_song1").value = [data.song1_title, data.song1_artist].filter(function (v) { return v && String(v).trim(); }).join(" ");
   $("f_song2").value = data.song2 || "";
@@ -810,7 +813,7 @@ $("infoSaveBtn").addEventListener("click", async () => {
   $("infoOk").textContent = ""; $("infoError").textContent = "";
   const row = {
     player_id: currentPlayerId,
-    name_origin: $("f_name_origin").value, join_episode: $("f_join_episode").value,
+    name_origin: $("f_name_origin").value, join_date: $("f_join_date").value, join_episode: $("f_join_episode").value,
     song1_title: $("f_song1").value, song1_artist: "",
     song2: $("f_song2").value, updated_at: new Date().toISOString()
   };
@@ -900,9 +903,9 @@ async function loadFrames() {
   const bestItems = inCats(["ベストメモリーの試合"]);
   const rep = list.filter(i => i.is_representative).length;
 
-  const infoCount = info ? [info.name_origin, info.join_episode, info.song1_title, info.song2].filter(filled).length : 0;
-  const infoRatio = infoCount / 4;
-  const infoDone = infoCount === 4;
+  const infoCount = info ? [info.name_origin, info.join_date, info.join_episode, info.song1_title, info.song2].filter(filled).length : 0;
+  const infoRatio = infoCount / 5;
+  const infoDone = infoCount === 5;
   const bestInfoCount = info ? [info.best_date, info.best_match, (info.best_reason || "").trim() || info.best_scene].filter(filled).length : 0;
   const bestInfoRatio = bestInfoCount / 3;
   const bestInfoDone = bestInfoCount === 3;
